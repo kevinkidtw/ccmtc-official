@@ -141,11 +141,27 @@ sudo docker-compose logs -f competition
 
 主站與成果系統原本各有一個後台，現在統一到主站：
 
-* **入口**：`https://ccmtc.mooo.com/admin-center` 登入（密碼即 NAS `.env` 的 `ADMIN_TOKEN`，兩個容器共用同一組），登入後進 `/admin-center/<ADMIN_TOKEN>`。登入 API `ccmtc-portal/src/app/api/admin/login` 檢查來源網域，同一 IP 失敗 5 次鎖 15 分鐘。
-* **分頁**：📢 最新消息（含待審核，有待審時分頁顯示紅色數字）｜👩‍🏫 教師帳號｜📚 課程資源｜📸 教學成果。目前分頁記在網址 `#news`／`#teachers`／`#resources`／`#results`（也接受 `?tab=`），重新整理不會跳回第一頁。右上「登出」會清掉瀏覽器記住的登入狀態。
-* **教學成果分頁**（`admin-center/[token]/ResultsAdmin.jsx`）：資料仍在 `results` 容器，經 `/results/*` rewrite 同網域呼叫它的 API。功能有成果列表（搜尋學校／教師／主題、編輯、下載、刪除）、備份全部成果、簡介範本新增與刪除。「編輯」仍開成果系統的 `/results/admin/<token>/edit/<id>`，存檔或返回會回到這個分頁。
+* **入口**：`https://ccmtc.mooo.com/admin-center`。登入機制已於同日改為 cookie，見第 10 節。
+* **分頁**：📢 最新消息（含待審核，有待審時分頁顯示紅色數字）｜👩‍🏫 教師帳號｜📚 課程資源｜📸 教學成果。目前分頁記在網址 `#news`／`#teachers`／`#resources`／`#results`（也接受 `?tab=`），重新整理不會跳回第一頁。右上有「登出」。
+* **教學成果分頁**（`admin-center/ResultsAdmin.jsx`）：資料仍在 `results` 容器，經 `/results/*` rewrite 同網域呼叫它的 API。功能有成果列表（搜尋學校／教師／主題、編輯、下載、刪除）、備份全部成果、簡介範本新增與刪除。「編輯」仍開成果系統的 `/results/admin/edit/<id>`，存檔或返回會回到這個分頁。
 * **教師上傳路徑（公開、不需登入）**：`https://ccmtc.mooo.com/results/portal-upload-center`。教學成果分頁最上方有這個網址與「複製網址」按鈕，可直接轉給到校授課的教師；後台登入頁也有連結。
 * **舊網址**：`/results/admin`、`/results/admin/<token>` 由 `ccmtc-results/next.config.mjs` 的 redirects 導到 `/admin-center`（教學成果分頁），舊書籤仍可用。成果系統原本的登入頁、列表頁、登入 API 已移除。
 * **權限修正**：成果系統「刪除範本」API 原本不用驗證，改為需要 `ADMIN_TOKEN`；「新增範本」維持公開（教師在上傳頁可存自己的範本）。
 * **部署**：portal 與 results 都有改，兩個都要部署。
 * **測試**：`ccmtc-results` 新增 `npm test`（`tests/redirects.test.mjs` 檢查舊網址導向）。本機端對端測試時兩個服務帶同一組測試用 `ADMIN_TOKEN`，portal 建置與啟動都帶 `RESULTS_PROXY_URL=http://127.0.0.1:3010`。
+
+### 10. 管理者登入改用 cookie（2026/12/02）
+
+原本「密碼＝`ADMIN_TOKEN`」，登入後 token 直接放在網址 `/admin-center/<token>` 與每支 API 的 `?token=`，等於拿到網址就登入、也能繞過登入頁直接猜 token。改為：
+
+* **兩組設定，分工不同**（都只寫在 NAS 的 `/volume1/docker/ccmtc-official/.env`）：
+  * `ADMIN_PASSWORD`：後台登入密碼，自己好記的長密語（建議 12 字以上）。**未設定時暫用 `ADMIN_TOKEN` 登入**，所以部署前後不會斷線。
+  * `ADMIN_TOKEN`：系統內部用，簽登入 cookie、教師登入 cookie 的金鑰也由它衍生。不用記，也不再出現在網址。建議 `openssl rand -hex 24` 產生；**更換它會讓所有管理者與教師的登入立即失效**。
+* **流程**：`/admin-center` 載入時問 `GET /api/admin/session`，未登入顯示登入框 → `POST /api/admin/login` 比對 `ADMIN_PASSWORD` → 成功發 `ccmtc_admin` cookie（HttpOnly、SameSite=Strict、正式站加 Secure、12 小時）→ 直接顯示後台。`POST /api/admin/logout` 清 cookie。後台網址固定是 `/admin-center`（分頁用 `#results` 等）。
+* **cookie 內容**：`v1.<到期時間>.<HMAC 簽章>`，沒有任何機密。簽章與驗證在 `src/lib/adminSession.mjs`，**portal 與 ccmtc-results 各一份、內容必須相同**（`tests/adminSession.test.mjs` 會比對）；成果系統收到經 `/results/*` rewrite 轉進來的同一個 cookie，用同一組 `ADMIN_TOKEN` 驗證。
+* **所有管理 API** 改用 `isAdmin(req)`（portal `src/lib/adminAuth.js`、results `src/lib/adminAuth.js`）：有效 cookie，或 `x-admin-token` 標頭（給腳本用）。網址 `?token=` 暫時保留為過渡相容，後台頁面已不使用，之後可移除。
+* **登入次數限制**：同一 IP 15 分鐘失敗 5 次，或全站 15 分鐘失敗 30 次，就鎖 15 分鐘（後者是防假造 IP 分散猜測；代價是被大量猜測時管理者也要等 15 分鐘，或重啟 portal 容器解鎖）。計數在記憶體，容器重啟歸零。
+* **用戶端 IP**（`src/lib/clientIp.mjs`）：正式站是「用戶端 → Synology 反向代理 → ccmtc-router → portal」，兩層都「附加」`X-Forwarded-For`，第一個值可由用戶端假造，改取倒數第 2 個。代理層數變了就設 `TRUSTED_PROXY_HOPS`。教師登入的次數限制也一併受惠。
+* **舊網址**：`/admin-center/<token>` → `/admin-center`；`/results/admin`、`/results/admin/<token>` → `/admin-center?tab=results`；`/results/admin/<token>/edit/<id>` → `/results/admin/edit/<id>`。導向時都不再帶 token。
+* **密碼管理器**：登入框有隱藏的帳號欄（`admin`）與 `autocomplete="current-password"`，Chrome／iCloud 鑰匙圈會提示儲存。
+* **測試**：portal `tests/adminSession.test.mjs`、`tests/clientIp.test.mjs`；results `tests/adminSession.test.mjs`、`tests/redirects.test.mjs`。

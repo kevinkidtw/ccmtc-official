@@ -12,6 +12,8 @@ services:
       - DATABASE_URL=file:/app/data/dev.db
       - SITE_URL=https://ccmtc.mooo.com
       - ADMIN_TOKEN=${ADMIN_TOKEN:?ADMIN_TOKEN 未設定，請確認同目錄的 .env}
+      # 後台登入密碼（好記的長密語）；沒設定時暫用 ADMIN_TOKEN 登入。值只寫在 NAS 的 .env
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
       - RESULTS_URL=/results
       # 說明站通行碼：2026-11 起全部公開（sites.mjs 的 auth 為 null），目前未使用。
       # 若要恢復，值只寫在 NAS 的 .env，不進原始碼也不進 git。

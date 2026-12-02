@@ -18,7 +18,7 @@ const labelStyle = {
   color: 'var(--text-muted)', marginBottom: 6,
 };
 
-export default function ResourcesAdmin({ token }) {
+export default function ResourcesAdmin() {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState(null);
@@ -28,7 +28,7 @@ export default function ResourcesAdmin({ token }) {
     courseName: '', category: '', title: '', type: '簡報', externalUrl: '', note: '',
   });
 
-  const apiBase = `/api/admin/resources?token=${token}`;
+  const apiBase = '/api/admin/resources';
 
   const fetchList = async () => {
     const res = await fetch(apiBase);
@@ -56,7 +56,7 @@ export default function ResourcesAdmin({ token }) {
   const changeCourseCategory = async (courseName, category) => {
     const items = list.filter(r => r.courseName === courseName);
     const results = await Promise.all(items.map(r =>
-      fetch(`/api/admin/resources/${r.id}?token=${token}`, {
+      fetch(`/api/admin/resources/${r.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ category }),
@@ -89,7 +89,7 @@ export default function ResourcesAdmin({ token }) {
       const uploadData = new FormData();
       uploadData.append('file', selectedFile);
       try {
-        const uploadRes = await fetch(`/api/upload?token=${token}`, { method: 'POST', body: uploadData });
+        const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadData });
         if (!uploadRes.ok) {
           const errData = await uploadRes.json();
           throw new Error(errData.error || '檔案上傳失敗');
@@ -125,7 +125,7 @@ export default function ResourcesAdmin({ token }) {
 
   const deleteItem = async (item) => {
     if (!window.confirm(`確定要刪除「${item.courseName}」的「${item.title}」嗎？`)) return;
-    await fetch(`/api/admin/resources/${item.id}?token=${token}`, { method: 'DELETE' });
+    await fetch(`/api/admin/resources/${item.id}`, { method: 'DELETE' });
     showMsg('已刪除課程資源');
     fetchList();
   };

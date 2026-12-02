@@ -1,11 +1,10 @@
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import { getSite } from '@/config/sites.mjs';
+import { isAdmin } from '@/lib/adminAuth';
 
-function isValidToken(req) {
-  const token = req.nextUrl.searchParams.get('token');
-  return Boolean(process.env.ADMIN_TOKEN) && token === process.env.ADMIN_TOKEN;
-}
+// 管理者驗證改走登入 cookie（2026-12-02，見 src/lib/adminAuth.js）
+const isValidToken = isAdmin;
 
 export async function GET(req) {
   if (!isValidToken(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

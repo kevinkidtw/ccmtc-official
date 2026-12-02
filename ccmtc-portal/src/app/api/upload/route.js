@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
+import { isAdmin } from '@/lib/adminAuth';
 
-function isValidToken(req) {
-  const token = req.nextUrl.searchParams.get('token');
-  return Boolean(process.env.ADMIN_TOKEN) && token === process.env.ADMIN_TOKEN;
-}
+// 管理者驗證改走登入 cookie（2026-12-02，見 src/lib/adminAuth.js）
+const isValidToken = isAdmin;
 
 export async function POST(req) {
   if (!isValidToken(req)) {

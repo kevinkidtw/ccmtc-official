@@ -19,13 +19,13 @@ function formatDate(d) {
  * 教師帳號管理：建立帳號、重設密碼、停用、切換「直接發布」權限。
  * 初始密碼由伺服器產生，只在這裡顯示一次，請轉交教師；教師登入後可自行修改。
  */
-export default function TeachersAdmin({ token }) {
+export default function TeachersAdmin() {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ username: '', name: '', school: '', canPublish: false });
   const [issued, setIssued] = useState(null); // { username, name, password }
   const [msg, setMsg] = useState(null);
-  const api = id => `/api/admin/teachers${id ? `/${id}` : ''}?token=${token}`;
+  const api = id => `/api/admin/teachers${id ? `/${id}` : ''}`;
 
   const fetchList = async () => {
     const res = await fetch(api());

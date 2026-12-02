@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 // 教學成果管理（2026-12-02 由成果系統 /results/admin 併入主站後台）。
 // 資料仍在 ccmtc-results 容器，這裡經主站的 /results/* rewrite 同網域呼叫它的 API，
-// 兩個容器共用同一組 ADMIN_TOKEN。教師上傳頁 /results/portal-upload-center 維持公開不需登入。
+// 登入 cookie 由兩個容器共用的 adminSession.mjs 驗證（金鑰由同一組 ADMIN_TOKEN 衍生）。教師上傳頁 /results/portal-upload-center 維持公開不需登入。
 const RESULTS = '/results';
 const UPLOAD_PATH = `${RESULTS}/portal-upload-center`;
 const TEMPLATE_CATEGORIES = ['3D列印', '智創機器人', '物聯網/Arduino', 'Scratch程式設計', 'AI人工智慧', '數位影音創作', '其他', '自訂'];
@@ -16,8 +16,7 @@ const btn = (bg, color, border = 'transparent') => ({
 });
 const inputStyle = { width: '100%', padding: '10px 14px', borderRadius: 10, border: '1.5px solid #e2e8f0', fontSize: '0.92rem', fontFamily: 'inherit', boxSizing: 'border-box' };
 
-export default function ResultsAdmin({ token }) {
-  const q = `token=${encodeURIComponent(token)}`;
+export default function ResultsAdmin() {
   const [posts, setPosts] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [state, setState] = useState('loading'); // loading | ok | error
@@ -32,7 +31,7 @@ export default function ResultsAdmin({ token }) {
   useEffect(() => {
     setUploadUrl(`${window.location.origin}${UPLOAD_PATH}`);
     Promise.all([
-      fetch(`${RESULTS}/api/admin/posts?${q}`).then(r => (r.ok ? r.json() : Promise.reject(r.status))),
+      fetch(`${RESULTS}/api/admin/posts`).then(r => (r.ok ? r.json() : Promise.reject(r.status))),
       fetch(`${RESULTS}/api/templates`).then(r => r.json()).catch(() => ({ templates: [] })),
     ])
       .then(([p, t]) => {
@@ -41,7 +40,7 @@ export default function ResultsAdmin({ token }) {
         setState('ok');
       })
       .catch(() => setState('error'));
-  }, [q]);
+  }, []);
 
   const shown = useMemo(() => {
     const k = keyword.trim();
@@ -63,7 +62,7 @@ export default function ResultsAdmin({ token }) {
     if (!window.confirm(`確定要刪除「${post.school}・${post.subject}」嗎？\n此操作無法復原，照片也會一併刪除。`)) return;
     setBusyId(post.id);
     try {
-      const res = await fetch(`${RESULTS}/api/admin/posts/${post.id}?${q}`, { method: 'DELETE' });
+      const res = await fetch(`${RESULTS}/api/admin/posts/${post.id}`, { method: 'DELETE' });
       const data = await res.json().catch(() => ({}));
       if (data.success) setPosts(prev => prev.filter(p => p.id !== post.id));
       else alert('刪除失敗：' + (data.error || '未知錯誤'));
@@ -81,7 +80,7 @@ export default function ResultsAdmin({ token }) {
     if (!category) { alert('請選擇或填寫課程主題分類'); return; }
     setSavingTpl(true);
     try {
-      const res = await fetch(`${RESULTS}/api/templates?${q}`, {
+      const res = await fetch(`${RESULTS}/api/templates`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: tpl.name.trim(), content: tpl.content, category }),
@@ -105,7 +104,7 @@ export default function ResultsAdmin({ token }) {
     if (!window.confirm(`確定要刪除範本「${t.name}」嗎？`)) return;
     setBusyId(t.id);
     try {
-      const res = await fetch(`${RESULTS}/api/templates/${t.id}?${q}`, { method: 'DELETE' });
+      const res = await fetch(`${RESULTS}/api/templates/${t.id}`, { method: 'DELETE' });
       const data = await res.json().catch(() => ({}));
       if (data.success) setTemplates(prev => prev.filter(x => x.id !== t.id));
       else alert('刪除失敗：' + (data.error || '未知錯誤'));
@@ -143,7 +142,7 @@ export default function ResultsAdmin({ token }) {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href={RESULTS} target="_blank" rel="noreferrer" style={btn('#fff', 'var(--text-main)', '#e2e8f0')}>看前台成果頁</a>
             {state === 'ok' && posts.length > 0 && (
-              <a href={`${RESULTS}/api/admin/backup?${q}`} style={btn('rgba(242,183,5,0.12)', 'var(--theme-dark)', 'rgba(242,183,5,0.4)')}>💾 備份全部成果</a>
+              <a href={`${RESULTS}/api/admin/backup`} style={btn('rgba(242,183,5,0.12)', 'var(--theme-dark)', 'rgba(242,183,5,0.4)')}>💾 備份全部成果</a>
             )}
           </div>
         </div>
@@ -187,8 +186,8 @@ export default function ResultsAdmin({ token }) {
                         </td>
                         <td style={{ padding: '10px 12px', fontSize: '0.8rem', textAlign: 'center', color: 'var(--text-muted)' }}>{p._count?.photos ?? 0}</td>
                         <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
-                          <a href={`${RESULTS}/admin/${encodeURIComponent(token)}/edit/${p.id}`} style={btn('var(--theme-color)', '#1a1a2e')}>編輯</a>
-                          <a href={`${RESULTS}/api/admin/posts/${p.id}/download?${q}`} style={btn('#e0f2fe', '#0369a1', '#bae6fd')}>下載</a>
+                          <a href={`${RESULTS}/admin/edit/${p.id}`} style={btn('var(--theme-color)', '#1a1a2e')}>編輯</a>
+                          <a href={`${RESULTS}/api/admin/posts/${p.id}/download`} style={btn('#e0f2fe', '#0369a1', '#bae6fd')}>下載</a>
                           <button type="button" onClick={() => deletePost(p)} disabled={busyId === p.id} style={btn('transparent', '#dc2626', 'rgba(239,68,68,0.4)')}>
                             {busyId === p.id ? '刪除中…' : '刪除'}
                           </button>

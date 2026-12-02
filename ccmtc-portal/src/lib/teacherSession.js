@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getBaseOrigin } from '@/lib/siteAuth';
+import { isAdmin } from '@/lib/adminAuth';
+import { pickClientIp, proxyHops } from '@/lib/clientIp.mjs';
 import {
   SESSION_COOKIE, SESSION_MAX_AGE, sessionSecret, readSession, passwordVersion, isSameOrigin,
 } from '@/lib/teacherAuth.mjs';
@@ -9,9 +11,9 @@ import {
 
 export const secret = () => sessionSecret(process.env.ADMIN_TOKEN);
 
+/** 管理者驗證，2026-12-02 起改走登入 cookie（見 adminAuth.js）；保留舊名給既有 API 用。 */
 export function isAdminToken(req) {
-  const token = req.nextUrl.searchParams.get('token');
-  return Boolean(process.env.ADMIN_TOKEN) && token === process.env.ADMIN_TOKEN;
+  return isAdmin(req);
 }
 
 /** 消息上顯示的作者：「學校 姓名」。 */
@@ -66,6 +68,7 @@ export function clearSessionCookie(res) {
   res.cookies.set(SESSION_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
 }
 
+/** 用戶端真實 IP：取 X-Forwarded-For 中由我們自己的代理附加的那一個（見 clientIp.mjs）。 */
 export function clientIp(req) {
-  return (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
+  return pickClientIp(req.headers.get('x-forwarded-for'), proxyHops());
 }
