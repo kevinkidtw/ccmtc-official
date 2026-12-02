@@ -136,3 +136,16 @@ sudo docker-compose logs -f competition
   * 本機預覽讀正式站公開資料：建置與啟動都帶 `RESULTS_PROXY_URL=https://ccmtc.mooo.com`（`/api/images` 的 rewrite 在建置時寫死，所以建置時也要帶）。
 * **部署**：這次 portal 與 results 都有改，兩個都要部署（各自的 `deploy_nas.sh`）。
 * **測試**：`tests/courseCategories.test.mjs`、`tests/schoolTowns.test.mjs`、`tests/resultsFeed.test.mjs`。
+
+### 9. 後台整合與教師上傳入口（2026/12/02）
+
+主站與成果系統原本各有一個後台，現在統一到主站：
+
+* **入口**：`https://ccmtc.mooo.com/admin-center` 登入（密碼即 NAS `.env` 的 `ADMIN_TOKEN`，兩個容器共用同一組），登入後進 `/admin-center/<ADMIN_TOKEN>`。登入 API `ccmtc-portal/src/app/api/admin/login` 檢查來源網域，同一 IP 失敗 5 次鎖 15 分鐘。
+* **分頁**：📢 最新消息（含待審核，有待審時分頁顯示紅色數字）｜👩‍🏫 教師帳號｜📚 課程資源｜📸 教學成果。目前分頁記在網址 `#news`／`#teachers`／`#resources`／`#results`（也接受 `?tab=`），重新整理不會跳回第一頁。右上「登出」會清掉瀏覽器記住的登入狀態。
+* **教學成果分頁**（`admin-center/[token]/ResultsAdmin.jsx`）：資料仍在 `results` 容器，經 `/results/*` rewrite 同網域呼叫它的 API。功能有成果列表（搜尋學校／教師／主題、編輯、下載、刪除）、備份全部成果、簡介範本新增與刪除。「編輯」仍開成果系統的 `/results/admin/<token>/edit/<id>`，存檔或返回會回到這個分頁。
+* **教師上傳路徑（公開、不需登入）**：`https://ccmtc.mooo.com/results/portal-upload-center`。教學成果分頁最上方有這個網址與「複製網址」按鈕，可直接轉給到校授課的教師；後台登入頁也有連結。
+* **舊網址**：`/results/admin`、`/results/admin/<token>` 由 `ccmtc-results/next.config.mjs` 的 redirects 導到 `/admin-center`（教學成果分頁），舊書籤仍可用。成果系統原本的登入頁、列表頁、登入 API 已移除。
+* **權限修正**：成果系統「刪除範本」API 原本不用驗證，改為需要 `ADMIN_TOKEN`；「新增範本」維持公開（教師在上傳頁可存自己的範本）。
+* **部署**：portal 與 results 都有改，兩個都要部署。
+* **測試**：`ccmtc-results` 新增 `npm test`（`tests/redirects.test.mjs` 檢查舊網址導向）。本機端對端測試時兩個服務帶同一組測試用 `ADMIN_TOKEN`，portal 建置與啟動都帶 `RESULTS_PROXY_URL=http://127.0.0.1:3010`。

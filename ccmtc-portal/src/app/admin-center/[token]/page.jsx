@@ -3,10 +3,20 @@ import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import ResourcesAdmin from './ResourcesAdmin';
 import TeachersAdmin from './TeachersAdmin';
+import ResultsAdmin from './ResultsAdmin';
 import { SITES } from '@/config/sites.mjs';
 import { STATUS_LABEL } from '@/lib/newsFormat.mjs';
 
 const CATEGORIES = ['一般公告', '課程消息', '競賽資訊', '活動公告'];
+
+// 2026-12-02 主站與成果系統後台整合：分頁以網址 #hash（或 ?tab=）記住，重新整理不會跑掉。
+const TABS = [
+  { key: 'news', label: '📢 最新消息' },
+  { key: 'teachers', label: '👩‍🏫 教師帳號' },
+  { key: 'resources', label: '📚 課程資源' },
+  { key: 'results', label: '📸 教學成果' },
+];
+const isTab = (k) => TABS.some(t => t.key === k);
 
 function formatDate(d) {
   return new Date(d).toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -22,12 +32,30 @@ export default function AdminCenterPage({ params }) {
   const [form, setForm] = useState({ title: '', content: '', category: '一般公告', isPinned: false, siteKey: '' });
   const [submitting, setSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [tab, setTab] = useState('news');
+
+  useEffect(() => {
+    const fromHash = window.location.hash.slice(1);
+    const fromQuery = new URLSearchParams(window.location.search).get('tab');
+    const initial = isTab(fromHash) ? fromHash : isTab(fromQuery) ? fromQuery : null;
+    if (initial) setTab(initial);
+  }, []);
+
+  const chooseTab = (key) => {
+    setTab(key);
+    window.history.replaceState(null, '', `${window.location.pathname}#${key}`);
+  };
+
+  const logout = () => {
+    try { sessionStorage.removeItem('adminToken'); } catch {}
+    router.replace('/admin-center');
+  };
 
   const apiBase = `/api/admin/announcements?token=${token}`;
 
   const fetchList = async () => {
     const res = await fetch(apiBase);
-    if (res.status === 401) { router.replace('/'); return; }
+    if (res.status === 401) { logout(); return; }
     setList(await res.json());
     setLoading(false);
   };
@@ -128,13 +156,14 @@ export default function AdminCenterPage({ params }) {
     <div style={{ minHeight: '100vh', background: 'var(--bg-color)', fontFamily: 'var(--font-family)' }}>
       {/* Banner */}
       <div style={{
-        background: 'var(--theme-color)', padding: '0 2rem',
+        background: 'var(--theme-color)', padding: '0 clamp(1rem, 4vw, 2rem)',
         height: '68px', display: 'flex', alignItems: 'center', gap: '12px',
         boxShadow: '0 2px 16px rgba(242,183,5,0.3)'
       }}>
         <img src="/logo.jpg" alt="CCMTC" style={{ width: 44, height: 44, borderRadius: 10, objectFit: 'cover', border: '2px solid rgba(255,255,255,0.6)' }} />
         <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#1a1a2e' }}>CCMTC 網站管理後台</span>
-        <a href="/" style={{ marginLeft: 'auto', fontSize: '0.875rem', fontWeight: 700, color: '#1a1a2e', textDecoration: 'none', background: 'rgba(0,0,0,0.1)', padding: '6px 14px', borderRadius: 999 }}>← 返回首頁</a>
+        <button type="button" onClick={logout} style={{ marginLeft: 'auto', fontSize: '0.875rem', fontWeight: 700, color: '#1a1a2e', background: 'transparent', border: '1.5px solid rgba(0,0,0,0.2)', padding: '5px 14px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>登出</button>
+        <a href="/" style={{ fontSize: '0.875rem', fontWeight: 700, color: '#1a1a2e', textDecoration: 'none', background: 'rgba(0,0,0,0.1)', padding: '6px 14px', borderRadius: 999, whiteSpace: 'nowrap' }}>← 首頁</a>
       </div>
 
       <div style={{ maxWidth: 900, margin: '2rem auto', padding: '0 1.5rem' }}>
@@ -150,6 +179,17 @@ export default function AdminCenterPage({ params }) {
           </div>
         )}
 
+        <div className="admin-tabs" role="tablist">
+          {TABS.map(t => (
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
+              className={`admin-tab${tab === t.key ? ' active' : ''}`} onClick={() => chooseTab(t.key)}>
+              {t.label}
+              {t.key === 'news' && pending.length > 0 && <span className="admin-tab-badge">{pending.length}</span>}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'news' && (<>
         {/* Pending review */}
         {pending.length > 0 && (
           <div className="glass-panel" style={{ padding: '1.5rem 1.75rem', marginBottom: '2rem', border: '2px solid #fcd34d' }}>
@@ -393,21 +433,11 @@ export default function AdminCenterPage({ params }) {
           )}
         </div>
 
-        {/* Teacher accounts */}
-        <div style={{ margin: '2.5rem 0 1rem', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
-          <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-muted)' }}>教師帳號管理</span>
-          <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
-        </div>
-        <TeachersAdmin token={token} />
+        </>)}
 
-        {/* Course Resources Management */}
-        <div style={{ margin: '2.5rem 0 1rem', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
-          <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-muted)' }}>課程資源管理</span>
-          <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
-        </div>
-        <ResourcesAdmin token={token} />
+        {tab === 'teachers' && <TeachersAdmin token={token} />}
+        {tab === 'resources' && <ResourcesAdmin token={token} />}
+        {tab === 'results' && <ResultsAdmin token={token} />}
       </div>
     </div>
   );

@@ -1137,3 +1137,120 @@ a.township-card { display: block; text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .friend-card, .friend-icon, .friend-arrow { animation: none; transition: none; }
 }
+
+/* ===== 統一後台（2026-12-02 主站＋成果系統後台整合） ===== */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1.75rem;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+.admin-tab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+@media (hover: hover) {
+  .admin-tab:hover { background: rgba(242, 183, 5, 0.12); color: var(--text-main); }
+}
+.admin-tab.active { background: var(--theme-color); color: #1a1a2e; box-shadow: 0 2px 8px rgba(242, 183, 5, 0.35); }
+.admin-tab-badge {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.results-upload-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 2px dashed rgba(242, 183, 5, 0.6);
+}
+.results-upload-icon { font-size: 2rem; }
+.results-upload-body { flex: 1 1 280px; min-width: 0; }
+.results-upload-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
+.results-upload-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+.results-upload-url {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.results-upload-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.admin-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--bg-color);
+}
+.admin-login-card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2rem 1.75rem;
+  text-align: center;
+}
+.admin-login-logo { width: 64px; height: 64px; margin: 0 auto; border-radius: 14px; object-fit: cover; }
+.admin-login-card h1 { font-size: 1.3rem; font-weight: 800; margin: 4px 0 0; }
+.admin-login-desc { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px; }
+.admin-login-card label { text-align: left; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+.admin-login-card input {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  font: inherit;
+  font-size: 1rem;
+}
+.admin-login-card input:focus { outline: none; border-color: var(--theme-color); }
+.admin-login-card button {
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  background: var(--theme-color);
+  color: #1a1a2e;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.admin-login-card button:disabled { opacity: 0.6; cursor: wait; }
+.admin-login-error { color: #991b1b; font-size: 0.85rem; font-weight: 600; }
+.admin-login-teacher {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(242, 183, 5, 0.1);
+  font-size: 0.85rem;
+}
+.admin-login-teacher a { font-weight: 700; color: var(--theme-dark); }
+.admin-login-back { font-size: 0.85rem; color: var(--text-muted); }
