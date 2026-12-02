@@ -13,6 +13,7 @@ export default function NavBar({ resultsUrl }) {
     { label: '競賽專區', href: '/contests' },
     { label: '最新消息', href: '/news' },
     { label: '服務範圍', href: '/#service-area' },
+    { label: '好站分享', href: '/#links' },
     { label: '聯絡我們', href: '/#contact' },
   ];
 

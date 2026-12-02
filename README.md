@@ -113,7 +113,7 @@ sudo docker-compose logs -f competition
 
 ### 7. 好站分享（2026/12/02 新增）
 
-* **位置**：首頁「服務範圍」與「聯絡我們」之間（錨點 `/#links`），頁尾「快速連結」有入口；導覽列項目已多，未加。
+* **位置**：首頁「服務範圍」與「聯絡我們」之間（錨點 `/#links`），導覽列（「服務範圍」與「聯絡我們」之間）與頁尾「快速連結」都有入口。導覽列共 8 項，≤1100px 品牌名改短稱「CCMTC」，≤960px 改漢堡選單。
 * **清單**：`ccmtc-portal/src/config/friendSites.mjs`。新增網站只要在 `FRIEND_SITES` 加一筆（`name`、`by`、`icon`、`category`、`desc`、`tags`、`url`），分類須是 `FRIEND_CATEGORIES`（程式設計／數位自造／新興科技／教學資源）之一。同分類放一起，老師推薦的站在前、領域常用站在後。
 * **呈現**：卡片式，依分類配色、可用分類按鈕篩選。「全部」檢視各分類輪流排列，超過 6 站時預設收合（只露前兩排＋「展開全部」按鈕）；單一分類不收合。外連一律開新分頁（`noopener noreferrer`）。
 * **測試**：`tests/friendSites.test.mjs` 檢查欄位完整、網址 https 且不重複、分類存在、輪流排序不漏站。

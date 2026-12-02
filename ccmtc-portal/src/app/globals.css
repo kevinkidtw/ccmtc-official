@@ -187,6 +187,20 @@ body {
 }
 .navbar-mobile-link:hover { background: var(--theme-light); }
 
+/* 導覽列 8 個項目（2026-12-02 加「好站分享」）：完整連結列約需 1030px。
+   ≤1100px 品牌名改短稱，≤960px 改漢堡選單，避免平板寬度擠出畫面。 */
+@media (max-width: 1100px) {
+  .navbar-name { display: none; }
+  .navbar-name-short { display: block; font-size: 0.95rem; font-weight: 800; color: #1a1a2e; }
+}
+@media (max-width: 960px) {
+  .navbar-links, .navbar-cta { display: none; }
+  .navbar-hamburger { display: flex; align-items: center; }
+}
+@media (min-width: 961px) {
+  .navbar-mobile-menu.open { display: none; }
+}
+
 /* ===== HERO ===== */
 .hero {
   position: relative;
