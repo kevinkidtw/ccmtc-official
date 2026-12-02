@@ -6,6 +6,7 @@ import AboutSection from './components/AboutSection';
 import CoursesSection from './components/CoursesSection';
 import NewsStrip from './components/NewsStrip';
 import ServiceArea from './components/ServiceArea';
+import FriendSites from './components/FriendSites';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import ScrollAnimInit from './components/ScrollAnimInit';
@@ -49,6 +50,10 @@ export default async function HomePage() {
       <div className="section-divider" />
 
       <ServiceArea />
+
+      <div className="section-divider" />
+
+      <FriendSites />
 
       <ContactSection />
 

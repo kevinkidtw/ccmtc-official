@@ -61,6 +61,7 @@ export default function Footer({ resultsUrl }) {
               <a href="/resources" className="footer-link">課程資源</a>
               <a href="/news" className="footer-link">最新消息</a>
               <a href="/#service-area" className="footer-link">服務範圍</a>
+              <a href="/#links" className="footer-link">好站分享</a>
               <a href="/#contact" className="footer-link">聯絡我們</a>
             </div>
           </div>
