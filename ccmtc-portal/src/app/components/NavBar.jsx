@@ -2,17 +2,17 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-export default function NavBar({ resultsUrl }) {
+export default function NavBar() {
   const [open, setOpen] = useState(false);
 
   const links = [
     { label: '關於中心', href: '/#about' },
-    { label: '課程服務', href: '/#courses' },
-    { label: '課程資源', href: '/resources' },
+    // 2026-12-02 課程服務＋課程資源合併為「課程與資源」；服務範圍＋教學成果合併為「服務與成果」
+    { label: '課程與資源', href: '/resources' },
     // 各競賽說明站、教材站、資科訓練統一收在競賽專區（清單見 src/config/sites.mjs）
     { label: '競賽專區', href: '/contests' },
     { label: '最新消息', href: '/news' },
-    { label: '服務範圍', href: '/#service-area' },
+    { label: '服務與成果', href: '/#service-area' },
     { label: '好站分享', href: '/#links' },
     { label: '聯絡我們', href: '/#contact' },
   ];
@@ -32,9 +32,6 @@ export default function NavBar({ resultsUrl }) {
           {links.map(l => (
             <a key={l.href} href={l.href} className="navbar-link">{l.label}</a>
           ))}
-          <a href={resultsUrl} target="_blank" rel="noopener noreferrer" className="navbar-cta">
-            教學成果 ↗
-          </a>
         </div>
 
         <button
@@ -58,16 +55,6 @@ export default function NavBar({ resultsUrl }) {
         {links.map(l => (
           <a key={l.href} href={l.href} className="navbar-mobile-link" onClick={close}>{l.label}</a>
         ))}
-        <a
-          href={resultsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="navbar-mobile-link"
-          onClick={close}
-          style={{ color: 'var(--theme-dark)', fontWeight: 800 }}
-        >
-          教學成果系統 ↗
-        </a>
       </div>
     </>
   );

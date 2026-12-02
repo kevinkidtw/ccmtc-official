@@ -42,6 +42,7 @@ model Teacher {
 model CourseResource {
   id          String   @id @default(cuid())
   courseName  String
+  category    String?  // 五大課程類別 key（src/config/courseCategories.mjs），null 歸「其他」
   title       String
   type        String   @default("附件")
   fileUrl     String?

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { normalizeCategory } from '@/config/courseCategories.mjs';
 
 function isValidToken(req) {
   const token = req.nextUrl.searchParams.get('token');
@@ -14,6 +15,11 @@ export async function PUT(req, { params }) {
     const data = {};
     for (const key of ['courseName', 'title', 'type', 'fileUrl', 'fileName', 'externalUrl', 'note']) {
       if (key in body) data[key] = body[key];
+    }
+    if ('category' in body) {
+      const cat = normalizeCategory(body.category);
+      if (!cat.ok) return NextResponse.json({ error: '課程類別不正確' }, { status: 400 });
+      data.category = cat.value;
     }
     if ('sortOrder' in body) data.sortOrder = Number.isFinite(+body.sortOrder) ? +body.sortOrder : 0;
     const item = await prisma.courseResource.update({ where: { id }, data });

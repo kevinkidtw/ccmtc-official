@@ -101,7 +101,7 @@ sudo docker-compose logs -f competition
 
 * **公開頁面**：`/news` 列表（分類篩選、分頁）、`/news/<id>` 單篇頁（可分享、有預覽資訊）。導覽列與頁尾的「最新消息」連 `/news`。
 * **卡片與消息的分工**：卡片＝長期入口（整學年都會用到的系統、說明站），消息＝有日期的事件（報名、成績、研習）。
-  首頁快速入口只有三張：競賽專區、教學成果發佈、課程資源；各說明站、教材站、榮譽榜一律從競賽專區進入（`sites.mjs` 已移除 `featured` 欄位）。Hero 只留「了解更多」按鈕。
+  首頁快速入口只有三張：競賽專區、教學成果發佈、課程資源（連 `/resources`，即「課程與資源」頁）；各說明站、教材站、榮譽榜一律從競賽專區進入（`sites.mjs` 已移除 `featured` 欄位）。Hero 只留「了解更多」按鈕。
   快速入口正下方是精簡消息條，只列最新 3 則標題（依發布時間，不看置頂；置頂只影響 `/news` 排序）。
   消息若綁定站台且在 30 天內發布，`/contests` 該站卡片右上角顯示「NEW · 有新消息」徽章，首頁「競賽專區」卡片也會顯示並連到最新那則。
 * **教師後台**：`/news-admin`。教師用帳號密碼登入，可發文、上傳附件（20 MB，僅 PDF／Office／圖片／ZIP，不收 SVG／HTML）、修改／刪除自己的消息、修改自己的密碼。教師的內文一律以純文字處理（跳脫 HTML、網址自動轉連結），不能置頂。
@@ -113,7 +113,26 @@ sudo docker-compose logs -f competition
 
 ### 7. 好站分享（2026/12/02 新增）
 
-* **位置**：首頁「服務範圍」與「聯絡我們」之間（錨點 `/#links`），導覽列（「服務範圍」與「聯絡我們」之間）與頁尾「快速連結」都有入口。導覽列共 8 項，≤1100px 品牌名改短稱「CCMTC」，≤960px 改漢堡選單。
+* **位置**：首頁「服務範圍與教學成果」與「聯絡我們」之間（錨點 `/#links`），導覽列與頁尾「快速連結」都有入口。
 * **清單**：`ccmtc-portal/src/config/friendSites.mjs`。新增網站只要在 `FRIEND_SITES` 加一筆（`name`、`by`、`icon`、`category`、`desc`、`tags`、`url`），分類須是 `FRIEND_CATEGORIES`（程式設計／數位自造／新興科技／教學資源）之一。同分類放一起，老師推薦的站在前、領域常用站在後。
 * **呈現**：卡片式，依分類配色、可用分類按鈕篩選。「全部」檢視各分類輪流排列，超過 6 站時預設收合（只露前兩排＋「展開全部」按鈕）；單一分類不收合。外連一律開新分頁（`noopener noreferrer`）。
 * **測試**：`tests/friendSites.test.mjs` 檢查欄位完整、網址 https 且不重複、分類存在、輪流排序不漏站。
+
+### 8. 課程與資源、服務與成果合併（2026/12/02）
+
+導覽列由 8 項＋「教學成果 ↗」按鈕精簡為 7 項、無按鈕：
+關於中心｜課程與資源｜競賽專區｜最新消息｜服務與成果｜好站分享｜聯絡我們。
+寬度 ≤940px 品牌名改短稱「CCMTC」，≤800px 改漢堡選單（7 項含全名約需 910px）。頁尾「快速連結」同步。
+
+* **課程與資源**（原「課程服務」＋「課程資源」）
+  * 五大課程類別集中在 `ccmtc-portal/src/config/courseCategories.mjs`（key：`craft` 傳統工藝、`maker` 數位自造、`circuit` 電子電路、`tech` 新興科技、`code` 程式設計），首頁與 `/resources` 共用 `CourseCategoryCards` 元件。
+  * `CourseResource` 新增 `category`（可空，存上述 key；空值或未知類別在前台歸「其他」）。`migrate.js` 啟動時補欄位，並把「洛克霸出任務！麥克納姆輪全向移動挑戰」的空值補成 `tech`（不覆蓋後台改過的值）。
+  * 首頁「五大課程類別」卡片可點，顯示各類資源數，連到 `/resources?cat=<key>#list`。`/resources` 改名「課程與資源」，上方類別卡兼篩選，下方依「類別 → 課程」列資源。網址不變。
+  * 後台 `/admin-center` 新增資源時必選類別（選既有課程名稱會自動帶入該課程的類別）；列表可直接改類別，**以課程為單位**（同名課程的資源一起改）。API 會拒絕未知類別（400）。
+* **服務與成果**（原「服務範圍」＋「教學成果」）
+  * 首頁區塊改名「服務範圍與教學成果」（錨點仍是 `/#service-area`）。portal 伺服器端讀 `results` 容器的 `/results/api/gallery`（`src/lib/resultsFeed.js`，Docker 內網、3 秒逾時）：鄉鎮卡顯示已到校學校數與成果篇數、統計改為即時成果篇數與照片數、下方列最新 4 篇成果照片。讀不到時鄉鎮卡與固定統計照常顯示，不會讓首頁掛掉。
+  * 鄉鎮卡連到 `/results?town=<鄉鎮>`；`ccmtc-results` 首頁新增「依鄉鎮篩選」，篩選結果寫回網址。
+  * 學校→鄉鎮對照：`src/config/schoolTowns.mjs`，**portal 與 ccmtc-results 各一份、內容必須相同**（兩容器各自建置）；portal 的 `tests/schoolTowns.test.mjs` 會比對兩份。清單外的學校依「分校前的本校名」或「校名含鄉鎮名」判斷（南灣分校屬恆春、龍泉分校屬水泉國小，由中心確認）。新學校對不到鄉鎮時不會出錯，只是不列入鄉鎮統計，請補進清單。
+  * 本機預覽讀正式站公開資料：建置與啟動都帶 `RESULTS_PROXY_URL=https://ccmtc.mooo.com`（`/api/images` 的 rewrite 在建置時寫死，所以建置時也要帶）。
+* **部署**：這次 portal 與 results 都有改，兩個都要部署（各自的 `deploy_nas.sh`）。
+* **測試**：`tests/courseCategories.test.mjs`、`tests/schoolTowns.test.mjs`、`tests/resultsFeed.test.mjs`。

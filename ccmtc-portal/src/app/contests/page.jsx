@@ -43,7 +43,7 @@ export default async function ContestsPage() {
 
   return (
     <>
-      <NavBar resultsUrl={resultsUrl} />
+      <NavBar />
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
       <main style={{ minHeight: '60vh' }}>

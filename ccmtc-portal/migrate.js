@@ -91,6 +91,9 @@ try {
     )
   `).run();
 
+  // 2026-12-02 課程服務與課程資源合併：資源加「五大課程類別」。
+  addColumn('CourseResource', 'category', "TEXT");
+
   console.log('[migrate] Removing retired seed course resources...');
   db.prepare(`DELETE FROM "CourseResource" WHERE "id" = ?`).run('seed-rockbot-plan');
 
@@ -142,6 +145,10 @@ try {
     '於 MakeCode「擴充」搜尋框貼上此網址即可加入 RockBot',
     4
   );
+
+  // 洛克霸（麥克納姆輪）歸「新興科技」；只補空值，不蓋掉後台改過的類別。
+  db.prepare(`UPDATE "CourseResource" SET "category" = 'tech' WHERE "category" IS NULL AND "courseName" = ?`)
+    .run('洛克霸出任務！麥克納姆輪全向移動挑戰');
 
   console.log('[migrate] Migration complete.');
 } catch (err) {

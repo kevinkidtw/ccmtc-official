@@ -32,7 +32,7 @@ export default async function NewsPage({ searchParams }) {
 
   return (
     <>
-      <NavBar resultsUrl={resultsUrl} />
+      <NavBar />
       <style dangerouslySetInnerHTML={{ __html: newsCss }} />
       <main style={{ minHeight: '60vh' }}>
         <section className="section" style={{ paddingTop: '3.5rem', paddingBottom: '1.5rem' }}>

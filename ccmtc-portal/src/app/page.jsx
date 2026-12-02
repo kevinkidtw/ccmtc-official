@@ -1,4 +1,7 @@
 import { getLatestNews, getRecentSiteNews } from '@/lib/newsQuery';
+import { prisma } from '@/lib/prisma';
+import { countByCategory } from '@/config/courseCategories.mjs';
+import { getResultsFeed } from '@/lib/resultsFeed';
 import NavBar from './components/NavBar';
 import HeroSection from './components/HeroSection';
 import QuickAccess from './components/QuickAccess';
@@ -21,15 +24,25 @@ export default async function HomePage() {
   // 卡片＝長期入口；消息＝有日期的事件。首頁只放最新 3 則標題，卡片用 NEW 徽章連到相關消息。
   let latest = { items: [], total: 0 };
   let siteNews = {};
+  let courseCounts = {};
+  const feedPromise = getResultsFeed(); // 成果系統另一個容器，失敗回 null，不影響其他區塊
   try {
-    [latest, siteNews] = await Promise.all([getLatestNews(3), getRecentSiteNews()]);
+    const [news, sites, resources] = await Promise.all([
+      getLatestNews(3),
+      getRecentSiteNews(),
+      prisma.courseResource.findMany({ select: { category: true } }),
+    ]);
+    latest = news;
+    siteNews = sites;
+    courseCounts = countByCategory(resources);
   } catch {
     // DB not ready yet, show empty state
   }
+  const resultsFeed = await feedPromise;
 
   return (
     <>
-      <NavBar resultsUrl={resultsUrl} />
+      <NavBar />
       <HeroSection />
       <QuickAccess
         resultsUrl={resultsUrl}
@@ -45,11 +58,11 @@ export default async function HomePage() {
 
       <div className="section-divider" />
 
-      <CoursesSection />
+      <CoursesSection counts={courseCounts} />
 
       <div className="section-divider" />
 
-      <ServiceArea />
+      <ServiceArea feed={resultsFeed} resultsUrl={resultsUrl} />
 
       <div className="section-divider" />
 

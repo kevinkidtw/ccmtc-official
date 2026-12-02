@@ -134,22 +134,6 @@ body {
   }
 }
 
-.navbar-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #1a1a2e;
-  color: var(--theme-color);
-  font-weight: 700;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  text-decoration: none;
-  margin-left: 0.5rem;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-.navbar-cta:hover { background: #111; transform: translateY(-1px); }
 
 .navbar-hamburger {
   display: none;
@@ -187,17 +171,17 @@ body {
 }
 .navbar-mobile-link:hover { background: var(--theme-light); }
 
-/* 導覽列 8 個項目（2026-12-02 加「好站分享」）：完整連結列約需 1030px。
-   ≤1100px 品牌名改短稱，≤960px 改漢堡選單，避免平板寬度擠出畫面。 */
-@media (max-width: 1100px) {
+/* 導覽列 7 項、無按鈕（2026-12-02 合併課程與資源、服務與成果）：含品牌全名約需 910px。
+   ≤940px 品牌名改短稱「CCMTC」（約需 780px，含捲軸），≤800px 改漢堡選單。 */
+@media (max-width: 940px) {
   .navbar-name { display: none; }
   .navbar-name-short { display: block; font-size: 0.95rem; font-weight: 800; color: #1a1a2e; }
 }
-@media (max-width: 960px) {
-  .navbar-links, .navbar-cta { display: none; }
+@media (max-width: 800px) {
+  .navbar-links { display: none; }
   .navbar-hamburger { display: flex; align-items: center; }
 }
-@media (min-width: 961px) {
+@media (min-width: 801px) {
   .navbar-mobile-menu.open { display: none; }
 }
 
@@ -599,6 +583,38 @@ body {
 .course-name { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.5rem; }
 .course-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
 
+/* 課程類別卡可點（2026-12-02 課程服務＋課程資源合併） */
+a.course-card { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+a.course-card .course-desc { flex: 1; }
+.course-card.active { background: var(--theme-lighter); border-top-color: var(--theme-dark); box-shadow: 0 0 0 2px var(--theme-color), 0 12px 40px rgba(242,183,5,0.18); }
+.course-count { margin-top: 0.85rem; font-size: 0.78rem; font-weight: 800; color: var(--theme-dark); }
+.course-count.empty { color: #94a3b8; font-weight: 600; }
+.courses-more { display: flex; justify-content: center; margin-top: 2rem; }
+
+.resource-list-head {
+  max-width: 960px; margin: 3rem auto 1.25rem; scroll-margin-top: calc(var(--nav-height) + 1rem);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+.resource-list-head h3 { font-size: 1.25rem; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+.resource-list-head h3 span {
+  font-size: 0.75rem; font-weight: 700; color: var(--text-muted);
+  background: #f1f5f9; padding: 2px 10px; border-radius: 999px;
+}
+.resource-show-all {
+  font-size: 0.85rem; font-weight: 800; color: var(--theme-dark); text-decoration: none;
+  padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--theme-color);
+}
+.resource-show-all:hover { background: var(--theme-light); }
+.resource-cat-title {
+  max-width: 960px; margin: 0 auto 0.9rem;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 1.05rem; font-weight: 900; color: var(--text-main);
+}
+.resource-cat-title span {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 10px; background: var(--theme-light); font-size: 1.1rem;
+}
+
 /* ===== ANNOUNCEMENTS ===== */
 .news-layout {
   display: grid;
@@ -768,6 +784,39 @@ body {
 .service-stat-num { font-size: 1.75rem; font-weight: 900; color: var(--theme-dark); line-height: 1; }
 .service-stat-label { font-size: 0.78rem; color: var(--text-muted); }
 
+/* 服務範圍＋教學成果（2026-12-02）：鄉鎮卡連到成果系統該鄉鎮 */
+a.township-card { display: block; text-decoration: none; color: inherit; }
+.township-results { margin-top: 8px; font-size: 0.78rem; font-weight: 800; color: var(--theme-dark); }
+.township-results.empty { color: #94a3b8; font-weight: 600; }
+
+.results-strip { margin-top: 2.5rem; }
+.results-strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.results-strip-head h3 { font-size: 1.15rem; font-weight: 900; }
+.results-strip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.result-card {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border-radius: 14px; border: 1px solid #eef2f7;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.05);
+  text-decoration: none; color: inherit;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.result-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(15,23,42,0.10); }
+.result-cover { position: relative; aspect-ratio: 4 / 3; background: #f1f5f9; overflow: hidden; }
+.result-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.result-card:hover .result-cover img { transform: scale(1.05); }
+.result-photo-count {
+  position: absolute; right: 8px; bottom: 8px;
+  font-size: 0.7rem; font-weight: 700; color: #fff;
+  background: rgba(15,23,42,0.6); padding: 2px 8px; border-radius: 999px;
+}
+.result-body { padding: 0.75rem 0.9rem 0.9rem; }
+.result-subject {
+  font-size: 0.88rem; font-weight: 800; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.result-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; }
+@media (max-width: 900px) { .results-strip-grid { grid-template-columns: repeat(2, 1fr); } }
+
 /* ===== CONTACT ===== */
 .contact-section {
   background: linear-gradient(135deg, var(--theme-color) 0%, #e6a800 100%);
@@ -874,7 +923,7 @@ body {
 }
 
 @media (max-width: 768px) {
-  .navbar-links, .navbar-cta { display: none; }
+  .navbar-links { display: none; }
   .navbar-name { display: none; }
   .navbar-name-short { display: block; font-size: 0.95rem; font-weight: 800; color: #1a1a2e; }
   .navbar-hamburger { display: flex; align-items: center; }

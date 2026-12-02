@@ -42,7 +42,7 @@ export default async function NewsItemPage({ params }) {
 
   return (
     <>
-      <NavBar resultsUrl={resultsUrl} />
+      <NavBar />
       <style dangerouslySetInnerHTML={{ __html: newsCss }} />
       <main style={{ minHeight: '60vh', paddingTop: '2.5rem' }}>
         <div className="newsx-wrap">

@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { COURSE_CATEGORIES, courseCategory } from '@/config/courseCategories.mjs';
 
 const RESOURCE_TYPES = ['簡報', '教案', '學習單', '影片', '連結', '附件'];
 
@@ -24,7 +25,7 @@ export default function ResourcesAdmin({ token }) {
   const [submitting, setSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [form, setForm] = useState({
-    courseName: '', title: '', type: '簡報', externalUrl: '', note: '',
+    courseName: '', category: '', title: '', type: '簡報', externalUrl: '', note: '',
   });
 
   const apiBase = `/api/admin/resources?token=${token}`;
@@ -45,10 +46,34 @@ export default function ResourcesAdmin({ token }) {
 
   const courseNames = [...new Set(list.map(r => r.courseName))];
 
+  // 選到既有課程時沿用它的類別，同一門課不會被拆到兩個類別。
+  const setCourseName = (name) => {
+    const existing = list.find(r => r.courseName === name && r.category);
+    setForm(f => ({ ...f, courseName: name, category: existing ? existing.category : f.category }));
+  };
+
+  // 改類別以「課程」為單位：同名課程的所有資源一起改。
+  const changeCourseCategory = async (courseName, category) => {
+    const items = list.filter(r => r.courseName === courseName);
+    const results = await Promise.all(items.map(r =>
+      fetch(`/api/admin/resources/${r.id}?token=${token}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category }),
+      })
+    ));
+    showMsg(results.every(r => r.ok) ? `已將「${courseName}」改為${courseCategory(category).name}` : '部分資源更新失敗', results.every(r => r.ok));
+    fetchList();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.courseName.trim() || !form.title.trim()) {
       showMsg('課程名稱與資源標題為必填', false);
+      return;
+    }
+    if (!form.category) {
+      showMsg('請選擇課程類別', false);
       return;
     }
     if (!selectedFile && !form.externalUrl.trim()) {
@@ -86,7 +111,7 @@ export default function ResourcesAdmin({ token }) {
     });
     setSubmitting(false);
     if (res.ok) {
-      setForm({ courseName: form.courseName, title: '', type: form.type, externalUrl: '', note: '' });
+      setForm({ courseName: form.courseName, category: form.category, title: '', type: form.type, externalUrl: '', note: '' });
       setSelectedFile(null);
       const fileInput = document.getElementById('resource-file-input');
       if (fileInput) fileInput.value = '';
@@ -131,13 +156,24 @@ export default function ResourcesAdmin({ token }) {
                 type="text"
                 list="course-name-options"
                 value={form.courseName}
-                onChange={e => setForm(f => ({ ...f, courseName: e.target.value }))}
+                onChange={e => setCourseName(e.target.value)}
                 placeholder="例：洛克霸出任務！麥克納姆輪全向移動挑戰"
                 style={inputStyle}
               />
               <datalist id="course-name-options">
                 {courseNames.map(n => <option key={n} value={n} />)}
               </datalist>
+            </div>
+            <div style={{ flex: 1, minWidth: 140 }}>
+              <label style={labelStyle}>課程類別 *</label>
+              <select
+                value={form.category}
+                onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                style={{ ...inputStyle, background: '#fff' }}
+              >
+                <option value="">請選擇</option>
+                {COURSE_CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.icon} {c.name}</option>)}
+              </select>
             </div>
             <div style={{ flex: 1, minWidth: 140 }}>
               <label style={labelStyle}>資源類型</label>
@@ -218,7 +254,7 @@ export default function ResourcesAdmin({ token }) {
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
             <button
               type="button"
-              onClick={() => { setForm({ courseName: '', title: '', type: '簡報', externalUrl: '', note: '' }); setSelectedFile(null); }}
+              onClick={() => { setForm({ courseName: '', category: '', title: '', type: '簡報', externalUrl: '', note: '' }); setSelectedFile(null); }}
               style={{ padding: '10px 20px', borderRadius: 10, border: '1.5px solid #e2e8f0', background: '#fff', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
             >
               清除
@@ -249,10 +285,10 @@ export default function ResourcesAdmin({ token }) {
           <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>目前尚無課程資源</div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--theme-color)' }}>
-                  {['課程', '類型', '資源標題', '內容', '操作'].map(h => (
+                  {['課程', '類別', '類型', '資源標題', '內容', '操作'].map(h => (
                     <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>{h}</th>
                   ))}
                 </tr>
@@ -262,6 +298,17 @@ export default function ResourcesAdmin({ token }) {
                   <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9', background: idx % 2 === 0 ? 'transparent' : 'rgba(248,250,252,0.5)' }}>
                     <td style={{ padding: '10px 12px', fontSize: '0.82rem', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.courseName}>
                       {item.courseName}
+                    </td>
+                    <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                      <select
+                        value={item.category || ''}
+                        onChange={e => changeCourseCategory(item.courseName, e.target.value)}
+                        title="改類別會套用到同一課程的所有資源"
+                        style={{ fontSize: '0.78rem', padding: '3px 6px', borderRadius: 8, border: '1.5px solid #e2e8f0', background: item.category ? '#fff' : '#fef2f2', fontFamily: 'inherit' }}
+                      >
+                        <option value="">⚠️ 未分類</option>
+                        {COURSE_CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.icon} {c.name}</option>)}
+                      </select>
                     </td>
                     <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
                       <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 999, fontWeight: 600, background: '#f1f5f9', color: 'var(--text-muted)' }}>

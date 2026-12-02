@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { normalizeCategory } from '@/config/courseCategories.mjs';
 
 function isValidToken(req) {
   const token = req.nextUrl.searchParams.get('token');
@@ -21,7 +22,9 @@ export async function GET(req) {
 export async function POST(req) {
   if (!isValidToken(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
-    const { courseName, title, type, fileUrl, fileName, externalUrl, note, sortOrder } = await req.json();
+    const { courseName, category, title, type, fileUrl, fileName, externalUrl, note, sortOrder } = await req.json();
+    const cat = normalizeCategory(category);
+    if (!cat.ok) return NextResponse.json({ error: '課程類別不正確' }, { status: 400 });
     if (!courseName?.trim() || !title?.trim()) {
       return NextResponse.json({ error: '課程名稱與資源標題為必填' }, { status: 400 });
     }
@@ -31,6 +34,7 @@ export async function POST(req) {
     const item = await prisma.courseResource.create({
       data: {
         courseName: courseName.trim(),
+        category: cat.value,
         title: title.trim(),
         type: type || '附件',
         fileUrl: fileUrl || null,

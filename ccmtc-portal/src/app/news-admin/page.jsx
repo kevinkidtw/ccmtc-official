@@ -14,7 +14,7 @@ export default function NewsAdminPage() {
   const resultsUrl = process.env.RESULTS_URL || 'http://localhost:3010';
   return (
     <>
-      <NavBar resultsUrl={resultsUrl} />
+      <NavBar />
       <main style={{ minHeight: '70vh', padding: '2.5rem 1.25rem 4rem', background: 'var(--bg-color)' }}>
         <div style={{ maxWidth: 880, margin: '0 auto' }}>
           <NewsAdmin sites={linkableSites()} />
