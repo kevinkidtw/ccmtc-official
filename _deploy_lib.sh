@@ -66,9 +66,12 @@ ccmtc_pack() {
     echo "=== 打包專案 ==="
     # COPYFILE_DISABLE=1：macOS 的 tar 預設會替每個檔案多打包一個 ._ 資源分支檔，
     # 解到 NAS 上就是成千個垃圾檔（2026-11-18 清掉 3586 個）。
+    # uploads 只排除 public/uploads 執行期上傳檔（2026-12-03）：原本寫 'uploads'
+    # 會連 src/app/api/uploads/（下載路由的程式碼）一起排除，NAS 上那支路由一直沒更新。
     COPYFILE_DISABLE=1 tar --exclude='node_modules' --exclude='.next' --exclude='.git' \
         --exclude='._*' \
-        --exclude='dev.db' --exclude='data' --exclude='uploads' \
+        --exclude='dev.db' --exclude='data' \
+        --exclude='public/uploads' \
         --exclude='.env' --exclude='.env.local' \
         --exclude='.DS_Store' "$@" -czf "$tgz" .
     [[ -s "$tgz" ]] || { echo "❌ 打包失敗"; return 1; }
