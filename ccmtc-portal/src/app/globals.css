@@ -1254,3 +1254,11 @@ a.township-card { display: block; text-decoration: none; color: inherit; }
 }
 .admin-login-teacher a { font-weight: 700; color: var(--theme-dark); }
 .admin-login-back { font-size: 0.85rem; color: var(--text-muted); }
+
+/* 課程資源列表：手機寬度時類型標籤、預覽、下載移到第二行，標題才有完整寬度（2026-12-03） */
+@media (max-width: 600px) {
+  .res-course { padding: 1.25rem 1rem !important; }
+  .res-item { flex-wrap: wrap; row-gap: 8px !important; padding: 0.8rem 0.9rem !important; }
+  .res-item-text { flex-basis: calc(100% - 58px) !important; }
+  .res-item-badge { margin-left: 58px; }
+}

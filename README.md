@@ -73,9 +73,12 @@ sudo docker-compose logs -f competition
 主站新增「課程資源」頁面（`https://ccmtc.mooo.com/resources`），提供課程簡報、教案、學習單、影片等資源下載：
 
 * **前台頁面**：`/resources`，依課程名稱分組顯示，導覽列與頁尾皆有入口。
-* **後台管理**：`/admin-center/<ADMIN_TOKEN>` 頁面下方新增「課程資源管理」區塊，可上傳檔案（存於 `uploads/` 卷冊）或填寫外部連結（如 YouTube），同課程名稱的資源會自動歸組。
-* **資料表**：SQLite 新增 `CourseResource` 表，由 `migrate.js` 於容器啟動時自動建表並植入「洛克霸」課程的簡報與教案種子資料。
-* **內建檔案**：洛克霸簡報與教案隨映像檔佈署於 `ccmtc-portal/public/course-files/`，重建容器不會遺失。
+* **後台管理**：統一後台 `/admin-center` 的「📚 課程資源」分頁，可上傳檔案（存於 `uploads/` 卷冊）或填寫外部連結（如 YouTube），同課程名稱的資源會自動歸組。
+* **資料表**：SQLite 新增 `CourseResource` 表，由 `migrate.js` 於容器啟動時自動建表並植入「洛克霸」課程的簡報、學習單與兩個 MakeCode 連結種子資料（種子在每次啟動時以 `INSERT OR IGNORE` 補回，從後台刪掉也會再出現）。
+* **內建檔案**：洛克霸簡報與學習單隨映像檔佈署於 `ccmtc-portal/public/course-files/`，重建容器不會遺失（2026-12-03 換成 7/21 修訂版）。
+* **下載檔名**（2026-12-03）：上傳檔在伺服器上是隨機名，前台下載連結帶 `?name=<原始檔名>`，`/api/uploads/[filename]` 以 `filename*=UTF-8''…` 回傳，下載到的是中文原檔名。檔名清理與標頭產生在 `src/lib/downloadName.mjs`（副檔名一律改成實際檔案類型），測試見 `tests/downloadName.test.mjs`。
+* **手機版面**（2026-12-03）：寬度 ≤ 600px 時，資源列的類型標籤、預覽、下載移到第二行，標題不再被擠成一字一行（`globals.css` 的 `.res-item`）。
+* **科技領域教材**（2026-12-03 上架）：11 門課、32 項資源（含 AI 燈光畫連到本中心 AI 生圖網站 `https://kevinkidtw.github.io/ai-image-portal/`）。上架前已移除檔案內「島遊多元教育工作室／島遊科學探究夏令營」等標示，原始檔在本機 `~/Documents/教學教材/科技領域`（未上架參考資料資料夾）。
 
 ### 4. 本地手動一鍵部署
 各子專案目錄下皆備有 `./deploy_nas.sh` 自動化打包腳本，每次執行時會**自動打包、上傳、並在 NAS 大專案下精確 Rebuild 對應容器**，並於成功後**自動執行 `docker image prune -f` 清理懸空映像檔**。

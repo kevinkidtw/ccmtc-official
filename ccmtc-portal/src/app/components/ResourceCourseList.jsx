@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { downloadHref } from '@/lib/downloadName.mjs';
 
 const TYPE_META = {
   '簡報': { icon: '📊', color: '#f2b705' },
@@ -77,7 +78,7 @@ function PreviewModal({ item, onClose }) {
             {item.title}{item.fileName ? `｜${item.fileName}` : ''}
           </span>
           <a
-            href={item.fileUrl}
+            href={downloadHref(item.fileUrl, item.fileName)}
             download={item.fileName || true}
             style={{
               fontSize: '0.78rem', fontWeight: 700, color: '#1e40af',
@@ -126,7 +127,7 @@ export default function ResourceCourseList({ courses }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', maxWidth: 960, margin: '0 auto' }}>
       {courses.map(([courseName, items]) => (
-        <div key={courseName} className="glass-panel" style={{ padding: '1.75rem 2rem' }}>
+        <div key={courseName} className="glass-panel res-course" style={{ padding: '1.75rem 2rem' }}>
           <h3 style={{
             fontSize: '1.15rem', fontWeight: 800, marginBottom: '1.25rem',
             borderLeft: '4px solid var(--theme-color)', paddingLeft: 12,
@@ -144,12 +145,13 @@ export default function ResourceCourseList({ courses }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {items.map((item) => {
               const meta = TYPE_META[item.type] || TYPE_META['附件'];
-              const href = item.externalUrl || item.fileUrl;
+              const href = item.externalUrl || downloadHref(item.fileUrl, item.fileName);
               const isExternal = !!item.externalUrl;
               const canPreview = !isExternal && !!getPreviewKind(item);
               return (
                 <div
                   key={item.id}
+                  className="res-item"
                   style={{
                     display: 'flex', alignItems: 'center', gap: 14,
                     padding: '0.9rem 1.1rem', borderRadius: 12,
@@ -164,7 +166,7 @@ export default function ResourceCourseList({ courses }) {
                   }}>
                     {meta.icon}
                   </span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
+                  <span className="res-item-text" style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 700, fontSize: '0.95rem' }}>
                       {item.title}
                     </span>
@@ -172,7 +174,7 @@ export default function ResourceCourseList({ courses }) {
                       {item.note || item.fileName || item.externalUrl || ''}
                     </span>
                   </span>
-                  <span style={{
+                  <span className="res-item-badge" style={{
                     fontSize: '0.72rem', fontWeight: 700, color: meta.color,
                     border: `1.5px solid ${meta.color}55`, background: `${meta.color}10`,
                     padding: '3px 10px', borderRadius: 999, flexShrink: 0,

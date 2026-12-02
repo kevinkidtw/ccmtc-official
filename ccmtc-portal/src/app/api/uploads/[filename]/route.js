@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { sanitizeDownloadName, contentDisposition } from '@/lib/downloadName.mjs';
 
 const MIME_TYPES = {
   '.pdf': 'application/pdf',
@@ -44,7 +45,9 @@ export async function GET(request, { params }) {
 
     // Dynamic headers: allow PDFs and images to view inline, force download for others
     const inlineTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml', 'text/plain'];
-    const disposition = inlineTypes.includes(mimeType) ? 'inline' : `attachment; filename="${encodeURIComponent(filename)}"`;
+    // ?name= 帶原始檔名（見 src/lib/downloadName.mjs）；沒帶就用伺服器上的檔名
+    const downloadName = sanitizeDownloadName(request.nextUrl.searchParams.get('name'), ext) || path.basename(filePath);
+    const disposition = contentDisposition(inlineTypes.includes(mimeType) ? 'inline' : 'attachment', downloadName);
 
     return new NextResponse(fileBuffer, {
       status: 200,
