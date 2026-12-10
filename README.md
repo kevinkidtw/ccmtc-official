@@ -120,8 +120,8 @@ sudo docker-compose logs -f competition
 * **清單**：`ccmtc-portal/src/config/friendSites.mjs`。新增網站只要在 `FRIEND_SITES` 加一筆（`name`、`by`、`icon`、`category`、`desc`、`tags`、`url`），分類須是 `FRIEND_CATEGORIES`（程式設計／數位自造／新興科技／教學資源）之一。同分類放一起，老師推薦的站在前、領域常用站在後。
 * **呈現**：卡片式，依分類配色、可用分類按鈕篩選。「全部」檢視各分類輪流排列，超過 6 站時預設收合（只露前兩排＋「展開全部」按鈕）；單一分類不收合。外連一律開新分頁（`noopener noreferrer`）。
 * **測試**：`tests/friendSites.test.mjs` 檢查欄位完整、網址 https 且不重複、分類存在、輪流排序不漏站。
+* **黃信惠的瘋狂教室工具（2026-12-10）**：從 <https://www.davidhuanglab.com/tools/> 挑 8 個加入。數位自造：PCB 電路板外殼生成器、IKEA SKÅDIS 洞洞板收納盒（中心有 3D 列印與收納需求）、AI 疊形 CAD、雷切鑲嵌拼圖產生器、Arduino 麵包板接線助手（接在 Laserform 後）；教學資源：中英打字練習、教學時鐘與課堂倒數、線上抽籤程式（接在阿玉教學網後）。目前共 29 站。
 
-* **黃信惠的瘋狂教室工具（2026-12-10）**：從 <https://www.davidhuanglab.com/tools/> 挑 7 個加入。數位自造：PCB 電路板外殼生成器、AI 疊形 CAD、雷切鑲嵌拼圖產生器、Arduino 麵包板接線助手（接在 Laserform 後）；教學資源：中英打字練習、教學時鐘與課堂倒數、線上抽籤程式（接在阿玉教學網後）。目前共 28 站。
 ### 8. 課程與資源、服務與成果合併（2026/12/02）
 
 導覽列由 8 項＋「教學成果 ↗」按鈕精簡為 7 項、無按鈕：

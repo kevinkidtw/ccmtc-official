@@ -1,5 +1,5 @@
 // 首頁「好站分享」清單。新增網站只要在 FRIEND_SITES 加一筆，分類須是 FRIEND_CATEGORIES 之一。
-// 2026-12-02 建立；簡介依各站首頁內容撰寫。2026-12-10 加入黃信惠的瘋狂教室工具箱 7 個工具（https://www.davidhuanglab.com/tools/）。同分類放一起，老師推薦的站在前、領域常用站在後。
+// 2026-12-02 建立；簡介依各站首頁內容撰寫。2026-12-10 加入黃信惠的瘋狂教室工具箱 8 個工具（https://www.davidhuanglab.com/tools/）。同分類放一起，老師推薦的站在前、領域常用站在後。
 
 export const FRIEND_CATEGORIES = [
   { key: 'code', label: '程式設計', icon: '💻' },
@@ -98,6 +98,15 @@ export const FRIEND_SITES = [
     desc: '匯入電路板模型，調整上下殼尺寸、開孔與固定柱，3D 預覽組裝後下載 STL，替專題做專屬外殼。',
     tags: ['3D 列印', 'STL', '電子專題'],
     url: 'https://tool.davidhuanglab.com/pcb-box/',
+  },
+  {
+    name: 'IKEA SKÅDIS 洞洞板收納盒',
+    by: '黃信惠的瘋狂教室',
+    icon: '🪝',
+    category: 'maker',
+    desc: '替 IKEA SKÅDIS 洞洞板設計掛鉤收納盒，自訂尺寸、掛鉤與隔板，3D 預覽後下載 STL 列印，整理工具與零件。',
+    tags: ['3D 列印', 'STL', '收納'],
+    url: 'https://tool.davidhuanglab.com/ikea-hook/',
   },
   {
     name: 'AI 疊形 CAD',
