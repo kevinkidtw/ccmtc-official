@@ -1,5 +1,5 @@
 // 首頁「好站分享」清單。新增網站只要在 FRIEND_SITES 加一筆，分類須是 FRIEND_CATEGORIES 之一。
-// 2026-12-02 建立；簡介依各站首頁內容撰寫。同分類放一起，老師推薦的站在前、領域常用站在後。
+// 2026-12-02 建立；簡介依各站首頁內容撰寫。2026-12-10 加入黃信惠的瘋狂教室工具箱 7 個工具（https://www.davidhuanglab.com/tools/）。同分類放一起，老師推薦的站在前、領域常用站在後。
 
 export const FRIEND_CATEGORIES = [
   { key: 'code', label: '程式設計', icon: '💻' },
@@ -91,6 +91,42 @@ export const FRIEND_SITES = [
     url: 'https://tool.davidhuanglab.com/laserform/',
   },
   {
+    name: 'PCB 電路板外殼生成器',
+    by: '黃信惠的瘋狂教室',
+    icon: '🧰',
+    category: 'maker',
+    desc: '匯入電路板模型，調整上下殼尺寸、開孔與固定柱，3D 預覽組裝後下載 STL，替專題做專屬外殼。',
+    tags: ['3D 列印', 'STL', '電子專題'],
+    url: 'https://tool.davidhuanglab.com/pcb-box/',
+  },
+  {
+    name: 'AI 疊形 CAD',
+    by: '黃信惠的瘋狂教室',
+    icon: '🧱',
+    category: 'maker',
+    desc: '在瀏覽器用方塊、圓柱、球疊出 3D 模型，可挖孔與聯集，也能請 ChatGPT 或 Gemini 協助修改，匯出 STL／OBJ。',
+    tags: ['3D 建模', 'AI 協作', '線上工具'],
+    url: 'https://tool.davidhuanglab.com/shapestack-ai/',
+  },
+  {
+    name: '雷切鑲嵌拼圖產生器',
+    by: '黃信惠的瘋狂教室',
+    icon: '🔷',
+    category: 'maker',
+    desc: '用 Voronoi 分區長出互相咬合的拼圖切線，可選矩形、圓形或不規則外框，下載 SVG 直接雷射切割。',
+    tags: ['雷射切割', 'SVG', '數學之美'],
+    url: 'https://tool.davidhuanglab.com/voronoi-puzzle/',
+  },
+  {
+    name: 'Arduino 麵包板接線助手',
+    by: '黃信惠的瘋狂教室',
+    icon: '🔧',
+    category: 'maker',
+    desc: '在虛擬麵包板上放 LED、按鈕與感測器並指定腳位，支援 Uno 與 Leonardo，上課前先規劃、檢查接線。',
+    tags: ['Arduino', '麵包板', '接線圖'],
+    url: 'https://tool.davidhuanglab.com/arduino-breadboard/',
+  },
+  {
     name: '鱷魚老師積木圖卡',
     by: '鱷魚老師',
     icon: '🐊',
@@ -170,6 +206,33 @@ export const FRIEND_SITES = [
     desc: '豐富的資訊科技教學資源：雷雕課程、Web:Bit、ESP32、樹莓派、Scratch 與 AI、數位教學工具及研習紀錄。',
     tags: ['ESP32', '樹莓派', '雷雕'],
     url: 'https://sites.google.com/site/wenyunotify/%E9%A6%96%E9%A0%81',
+  },
+  {
+    name: '中英打字練習',
+    by: '黃信惠的瘋狂教室',
+    icon: '⌨️',
+    category: 'teach',
+    desc: '免費線上中打、英打測驗，1～3 分鐘計時，結束立即看每分鐘字數與正確率，支援注音提示，免安裝。',
+    tags: ['打字', '資訊課'],
+    url: 'https://www.davidhuanglab.com/typing/',
+  },
+  {
+    name: '教學時鐘與課堂倒數',
+    by: '黃信惠的瘋狂教室',
+    icon: '⏰',
+    category: 'teach',
+    desc: '全螢幕大字投影時間，可設定下課時間或分鐘倒數、提示音與背景色，實作課控時間很方便。',
+    tags: ['課堂管理', '倒數計時'],
+    url: 'https://tool.davidhuanglab.com/time/',
+  },
+  {
+    name: '線上抽籤程式',
+    by: '黃信惠的瘋狂教室',
+    icon: '🎲',
+    category: 'teach',
+    desc: '貼上學生名單就能全螢幕隨機抽人，可跳過指定名字、復原上一次，課堂點名與分組都好用。',
+    tags: ['課堂管理', '抽籤'],
+    url: 'https://www.davidhuanglab.com/lottery2/',
   },
   {
     name: '教育部因材網',
