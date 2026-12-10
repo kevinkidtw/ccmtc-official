@@ -98,6 +98,7 @@ sudo docker-compose logs -f competition
 
 * **屏南區智創機器人競賽封存（2026-11-18）**：`ccmtc-competition` 容器已下線並移出 compose，`/competition/` 改由 `guides` 容器內的凍結鏡像提供（唯讀，網址不變，選手姓名遮蔽）。首頁的「競賽即時計分」「競賽資訊入口」卡片撤下，Hero 按鈕與頁尾改連競賽專區，競賽專區 114 學年度標示「已封存」。程式與資料庫保留在 NAS 的 `ccmtc-competition/`，備份在 `ccmtc-backups-safety/`。詳見 `../ccmtc-guides/README.md`「封存鏡像」。
 * **競賽專區分區（2026-11-18）**：`sites.mjs` 每站加上 `role`。`host`＝中心辦理的競賽（主辦或承辦，`hostType` 決定徽章「中心主辦／中心承辦」），`team`＝中心隊伍參賽用的培訓與程式說明。`/contests` 依此分成兩區，各區再依學年度分組。目前中心辦理：屏南區智創機器人競賽（主辦，已封存）；參賽培訓與程式說明：無人機（中心雖列承辦單位之一，但非主要角色）、智創機器人、機關王 R4M、魷來魷去、資科競賽訓練。新增站台時務必填 `role`（單元測試會檢查）。
+* **屏東縣生活科技競賽（2026-12-03）**：新增 `/lifetech/`（公開說明站）與 `/lifetech-train/`（選手培訓教材，**需通行碼**），兩站皆由 `../lifetech-guide` 產生、放在 `guides` 容器。培訓站通行碼由 portal middleware 驗證（`auth.envVar = LIFETECH_TRAIN_PASS`）；管理者需在 NAS 的 `/volume1/docker/ccmtc-official/.env` 填入值，並在同目錄 `docker-compose.yml` 的 `portal.environment` 加上 `- LIFETECH_TRAIN_PASS=${LIFETECH_TRAIN_PASS:-}`（repo 內的 `ccmtc-portal/docker-compose.yml` 已同步）。未設定時該站回 503，不會變成公開。`guides` 的 nginx 同時加上路徑檢查（含 `../`、`%2e`、`%2f`、`%5c` 回 400），避免從公開站路徑繞到培訓站。
 * **靜態容器合併（2026-11-23）**：`robot-guide`、`r4m-guide`、`squid-portal` 三個 nginx 容器併入 `guides`，`sites.mjs` 三站 `upstream` 改為 `'guides'`，compose 移除這三個服務。官網相關容器剩 `portal`、`results`、`guides` 三個。
 
 ### 6. 最新消息與教師發文後台（2026/11/23 新增）

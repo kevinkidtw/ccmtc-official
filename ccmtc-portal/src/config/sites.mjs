@@ -25,7 +25,7 @@
  *   upstream   'guides'（共用靜態容器 ccmtc-guides）
  *              | { service, port, envVar, devPort }（舊的獨立容器，逐步遷入 guides）
  *              | { href }（外部或其他路由處理的網址，官網只放連結）
- *   auth       null 表示公開（目前全部公開）；否則 { envVar, cookie, signMessage }，由官網 middleware 驗證
+ *   auth       null 表示公開（目前只有 lifetech-train 需通行碼）；否則 { envVar, cookie, signMessage }，由官網 middleware 驗證
  *   access     'register' 表示由站台自己要求註冊登入（官網只負責標示）
  *              —— cookie 名稱與 signMessage 一經上線就不要改，否則使用者手上的 cookie 會全部失效。
  *   kicker     登入頁上方的小字（單位 · 賽事）
@@ -112,6 +112,37 @@ export const SITES = [
     // 2026-11 起公開。若要恢復通行碼：{ envVar: 'SQUID_PASS', cookie: 'squid_pass', signMessage: 'squid-portal-v1' }
     auth: null,
     kicker: '車城國中 · 115 年度總統盃 AI 素養爭霸賽',
+  },
+  {
+    key: 'lifetech',
+    role: 'team',
+    prefix: '/lifetech',
+    title: '屏東縣生活科技競賽說明站',
+    short: '生科競賽說明站',
+    icon: '🛠️',
+    category: 'competition',
+    year: '115',
+    status: 'active',
+    desc: '115 學年度屏東縣科技教育創意實作競賽生活科技組「災後安全巡檢與緊急救援挑戰」：關卡與場地圖、82 分評分、材料、當日須知與 Q&A。',
+    upstream: 'guides', // 2026-12-03 新增，內容在 ../lifetech-guide
+    auth: null,
+    kicker: '車城自造教育科技中心 · 115 學年度屏東縣生活科技競賽',
+  },
+  {
+    key: 'lifetech-train',
+    role: 'team',
+    prefix: '/lifetech-train',
+    title: '屏東縣生活科技競賽 選手培訓',
+    short: '生科選手培訓',
+    icon: '🧰',
+    category: 'training',
+    year: '115',
+    status: 'active',
+    desc: '生活科技組選手培訓教材：車體實作、警示電路（自保持與無穩態）、ESP32＋PS3 遙控，附互動電路模擬與能力檢核表。',
+    upstream: 'guides', // 2026-12-03 新增，與 lifetech 同一專案產生
+    // 通行碼值只填在 NAS 的 ccmtc-official/.env（LIFETECH_TRAIN_PASS），cookie／signMessage 上線後不要改
+    auth: { envVar: 'LIFETECH_TRAIN_PASS', cookie: 'lifetech_train_pass', signMessage: 'lifetech-train-v1' },
+    kicker: '車城自造教育科技中心 · 115 學年度屏東縣生活科技競賽',
   },
   {
     key: 'competition',

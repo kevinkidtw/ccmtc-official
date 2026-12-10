@@ -23,11 +23,35 @@ test('站台清單：key、prefix 唯一且格式正確', () => {
   }
 });
 
-test('全部說明站公開：官網不要求任何通行碼', () => {
+// 2026-12 起只有生科選手培訓需要通行碼；其他說明站維持公開。
+const PASS_SITES = ['lifetech-train'];
+
+test('說明站公開，只有選手培訓教材需通行碼', () => {
   for (const site of Object.values(SITES)) {
+    if (PASS_SITES.includes(site.key)) continue;
     assert.equal(site.isPublic, true, `${site.key} 應為公開`);
     assert.equal(site.envVar, null);
   }
+});
+
+test('生科選手培訓：通行碼設定與前綴邊界', () => {
+  const t = SITES['lifetech-train'];
+  assert.equal(t.isPublic, false);
+  assert.equal(t.envVar, 'LIFETECH_TRAIN_PASS');
+  assert.equal(t.cookie, 'lifetech_train_pass');
+  assert.equal(t.signMessage, 'lifetech-train-v1');
+  assert.equal(t.loginPath, '/guide-login?site=lifetech-train');
+  assert.equal(accessLabel(getSite('lifetech-train')), '需通行碼');
+  assert.equal(accessLabel(getSite('lifetech')), null);
+  // /lifetech 是 /lifetech-train 的字首，必須依邊界分開，否則培訓站會被當成公開站放行
+  assert.equal(getSiteByPath('/lifetech-train/')?.key, 'lifetech-train');
+  assert.equal(getSiteByPath('/lifetech-train/esp32.html')?.key, 'lifetech-train');
+  assert.equal(getSiteByPath('/lifetech-train')?.key, 'lifetech-train');
+  assert.equal(getSiteByPath('/lifetech/rules.html')?.key, 'lifetech');
+  assert.equal(getSiteByPath('/lifetechx/'), null);
+  // 各站 cookie 不得重複
+  const cookies = Object.values(SITES).map(s => s.cookie).filter(Boolean);
+  assert.equal(new Set(cookies).size, cookies.length);
 });
 
 test('資科訓練保留註冊登入（由 ccmtc-router 處理）', () => {
@@ -122,7 +146,8 @@ test('siteHref 與內部主機判斷', () => {
   assert.equal(siteHref(getSite('training')), '/資科競賽訓練/');
   assert.ok(isInternalHost('guides:80'));
   assert.ok(!isInternalHost('ccmtc.mooo.com'));
-  assert.equal(proxiedSites().length, 6);
+  assert.equal(proxiedSites().length, 8);
+  assert.equal(siteHref(getSite('lifetech-train')), '/lifetech-train/');
   assert.equal(siteHref(getSite('drone-awards')), '/drone-awards/');
 });
 

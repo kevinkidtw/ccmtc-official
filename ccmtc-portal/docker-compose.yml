@@ -20,6 +20,8 @@ services:
       - SQUID_PASS=${SQUID_PASS:-}
       - ROBOT_PASS=${ROBOT_PASS:-}
       - R4M_PASS=${R4M_PASS:-}
+      # 生活科技競賽選手培訓（/lifetech-train）通行碼，2026-12 起使用；未設定時該站回 503（不會變公開）
+      - LIFETECH_TRAIN_PASS=${LIFETECH_TRAIN_PASS:-}
     volumes:
       - ./data:/app/data
       - ./uploads:/app/public/uploads
