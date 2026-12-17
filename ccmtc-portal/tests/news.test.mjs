@@ -60,11 +60,11 @@ test('session：簽章、竄改、到期、換金鑰、改密碼版本', () => {
 });
 
 test('同源檢查', () => {
-  assert.ok(isSameOrigin(null, 'https://ccmtc.mooo.com'));
-  assert.ok(isSameOrigin('https://ccmtc.mooo.com', 'https://ccmtc.mooo.com'));
-  assert.ok(!isSameOrigin('https://evil.com', 'https://ccmtc.mooo.com'));
-  assert.ok(!isSameOrigin('http://ccmtc.mooo.com', 'https://ccmtc.mooo.com'));
-  assert.ok(!isSameOrigin('not a url', 'https://ccmtc.mooo.com'));
+  assert.ok(isSameOrigin(null, 'https://ccmtc.tw'));
+  assert.ok(isSameOrigin('https://ccmtc.tw', 'https://ccmtc.tw'));
+  assert.ok(!isSameOrigin('https://evil.com', 'https://ccmtc.tw'));
+  assert.ok(!isSameOrigin('http://ccmtc.tw', 'https://ccmtc.tw'));
+  assert.ok(!isSameOrigin('not a url', 'https://ccmtc.tw'));
 });
 
 test('登入節流：5 次失敗後封鎖，視窗過後解除', () => {
@@ -79,10 +79,10 @@ test('登入節流：5 次失敗後封鎖，視窗過後解除', () => {
 
 test('教師內文：HTML 一律跳脫，只有 http(s) 網址變連結', () => {
   assert.equal(escapeHtml(`<a href="x">'&`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;');
-  const out = renderPlainText('<script>alert(1)</script>\n報名：https://ccmtc.mooo.com/contests?a=1&b=2 截止');
+  const out = renderPlainText('<script>alert(1)</script>\n報名：https://ccmtc.tw/contests?a=1&b=2 截止');
   assert.ok(!out.includes('<script>'));
   assert.ok(out.includes('&lt;script&gt;'));
-  assert.ok(out.includes('<a href="https://ccmtc.mooo.com/contests?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">'));
+  assert.ok(out.includes('<a href="https://ccmtc.tw/contests?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">'));
   assert.ok(out.includes('\n'), '保留換行');
   assert.ok(!renderPlainText('javascript:alert(1)').includes('<a'), 'javascript: 不轉連結');
   const quoted = renderPlainText('"https://a.tw/x" 與「https://b.tw」');

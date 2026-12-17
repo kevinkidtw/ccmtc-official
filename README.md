@@ -35,9 +35,9 @@ graph TD
 
 | 服務項目 | 本地資料夾名稱 | 遠端 NAS 實體目錄 | 遠端 Docker 容器名稱 | Compose 服務名稱 | 內部對照埠 | 外網映射 URL | 備註說明 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **主站入口** | `ccmtc-portal` | `/volume1/docker/ccmtc-official` (大專案根目錄) | `ccmtc-portal` | `portal` | `3040` | `https://ccmtc.mooo.com` | 主站門戶與公告管理後台（含 PDF 附件上傳） |
-| **成果發佈中心** | `ccmtc-results` | `/volume1/docker/ccmtc-results` | `ccmtc-results` | `results` | `3010` | `https://ccmtc.mooo.com/results` | 教學簡介範本（自動折行 UI）與成果展示後台 |
-| **競賽管理系統** | `ccmtc-competition` | `/volume1/docker/ccmtc-competition` | `ccmtc-competition` | `competition` | `3020` | `https://ccmtc.mooo.com/competition` | 隊伍報名、同校迴避抽籤排序與裁判計分後台 |
+| **主站入口** | `ccmtc-portal` | `/volume1/docker/ccmtc-official` (大專案根目錄) | `ccmtc-portal` | `portal` | `3040` | `https://ccmtc.tw` | 主站門戶與公告管理後台（含 PDF 附件上傳） |
+| **成果發佈中心** | `ccmtc-results` | `/volume1/docker/ccmtc-results` | `ccmtc-results` | `results` | `3010` | `https://ccmtc.tw/results` | 教學簡介範本（自動折行 UI）與成果展示後台 |
+| **競賽管理系統** | `ccmtc-competition` | `/volume1/docker/ccmtc-competition` | `ccmtc-competition` | `competition` | `3020` | `https://ccmtc.tw/competition` | 隊伍報名、同校迴避抽籤排序與裁判計分後台 |
 
 > 💡 **重要防護說明**：
 > * 所有專案的持久化 SQLite 資料庫 (`dev.db`) 及上傳的 PDF 檔案、照片，皆分別安全存放於各自目錄下的 `data/` 與 `uploads/` 卷冊目錄。
@@ -70,7 +70,7 @@ sudo docker-compose logs -f competition
 
 ### 3. 課程資源功能（2026/07 新增）
 
-主站新增「課程資源」頁面（`https://ccmtc.mooo.com/resources`），提供課程簡報、教案、學習單、影片等資源下載：
+主站新增「課程資源」頁面（`https://ccmtc.tw/resources`），提供課程簡報、教案、學習單、影片等資源下載：
 
 * **前台頁面**：`/resources`，依課程名稱分組顯示，導覽列與頁尾皆有入口。
 * **後台管理**：統一後台 `/admin-center` 的「📚 課程資源」分頁，可上傳檔案（存於 `uploads/` 卷冊）或填寫外部連結（如 YouTube），同課程名稱的資源會自動歸組。
@@ -138,7 +138,7 @@ sudo docker-compose logs -f competition
   * 首頁區塊改名「服務範圍與教學成果」（錨點仍是 `/#service-area`）。portal 伺服器端讀 `results` 容器的 `/results/api/gallery`（`src/lib/resultsFeed.js`，Docker 內網、3 秒逾時）：鄉鎮卡顯示已到校學校數與成果篇數、統計改為即時成果篇數與照片數、下方列最新 4 篇成果照片。讀不到時鄉鎮卡與固定統計照常顯示，不會讓首頁掛掉。
   * 鄉鎮卡連到 `/results?town=<鄉鎮>`；`ccmtc-results` 首頁新增「依鄉鎮篩選」，篩選結果寫回網址。
   * 學校→鄉鎮對照：`src/config/schoolTowns.mjs`，**portal 與 ccmtc-results 各一份、內容必須相同**（兩容器各自建置）；portal 的 `tests/schoolTowns.test.mjs` 會比對兩份。清單外的學校依「分校前的本校名」或「校名含鄉鎮名」判斷（南灣分校屬恆春、龍泉分校屬水泉國小，由中心確認）。新學校對不到鄉鎮時不會出錯，只是不列入鄉鎮統計，請補進清單。
-  * 本機預覽讀正式站公開資料：建置與啟動都帶 `RESULTS_PROXY_URL=https://ccmtc.mooo.com`（`/api/images` 的 rewrite 在建置時寫死，所以建置時也要帶）。
+  * 本機預覽讀正式站公開資料：建置與啟動都帶 `RESULTS_PROXY_URL=https://ccmtc.tw`（`/api/images` 的 rewrite 在建置時寫死，所以建置時也要帶）。
 * **部署**：這次 portal 與 results 都有改，兩個都要部署（各自的 `deploy_nas.sh`）。
 * **測試**：`tests/courseCategories.test.mjs`、`tests/schoolTowns.test.mjs`、`tests/resultsFeed.test.mjs`。
 
@@ -146,10 +146,10 @@ sudo docker-compose logs -f competition
 
 主站與成果系統原本各有一個後台，現在統一到主站：
 
-* **入口**：`https://ccmtc.mooo.com/admin-center`。登入機制已於同日改為 cookie，見第 10 節。
+* **入口**：`https://ccmtc.tw/admin-center`。登入機制已於同日改為 cookie，見第 10 節。
 * **分頁**：📢 最新消息（含待審核，有待審時分頁顯示紅色數字）｜👩‍🏫 教師帳號｜📚 課程資源｜📸 教學成果。目前分頁記在網址 `#news`／`#teachers`／`#resources`／`#results`（也接受 `?tab=`），重新整理不會跳回第一頁。右上有「登出」。
 * **教學成果分頁**（`admin-center/ResultsAdmin.jsx`）：資料仍在 `results` 容器，經 `/results/*` rewrite 同網域呼叫它的 API。功能有成果列表（搜尋學校／教師／主題、編輯、下載、刪除）、備份全部成果、簡介範本新增與刪除。「編輯」仍開成果系統的 `/results/admin/edit/<id>`，存檔或返回會回到這個分頁。
-* **教師上傳路徑（公開、不需登入）**：`https://ccmtc.mooo.com/results/portal-upload-center`。教學成果分頁最上方有這個網址與「複製網址」按鈕，可直接轉給到校授課的教師；後台登入頁也有連結。
+* **教師上傳路徑（公開、不需登入）**：`https://ccmtc.tw/results/portal-upload-center`。教學成果分頁最上方有這個網址與「複製網址」按鈕，可直接轉給到校授課的教師；後台登入頁也有連結。
 * **舊網址**：`/results/admin`、`/results/admin/<token>` 由 `ccmtc-results/next.config.mjs` 的 redirects 導到 `/admin-center`（教學成果分頁），舊書籤仍可用。成果系統原本的登入頁、列表頁、登入 API 已移除。
 * **權限修正**：成果系統「刪除範本」API 原本不用驗證，改為需要 `ADMIN_TOKEN`；「新增範本」維持公開（教師在上傳頁可存自己的範本）。
 * **部署**：portal 與 results 都有改，兩個都要部署。

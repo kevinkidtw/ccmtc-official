@@ -21,7 +21,7 @@ ccmtc_require_remote_env "$COMPOSE_DIR"
 ccmtc_pack "$TGZ"
 ccmtc_upload "$TGZ" "$REMOTE_DIR"
 ccmtc_remote_rebuild "$REMOTE_DIR" "$TGZ_NAME" "portal" "yes"
-ccmtc_verify "https://ccmtc.mooo.com" ccmtc-portal
+ccmtc_verify "https://ccmtc.tw" ccmtc-portal
 
 echo
-echo "🎉 部署流程結束！服務運行於 https://ccmtc.mooo.com"
+echo "🎉 部署流程結束！服務運行於 https://ccmtc.tw"

@@ -145,7 +145,7 @@ test('siteHref 與內部主機判斷', () => {
   assert.equal(siteHref(getSite('drone')), '/drone/');
   assert.equal(siteHref(getSite('training')), '/資科競賽訓練/');
   assert.ok(isInternalHost('guides:80'));
-  assert.ok(!isInternalHost('ccmtc.mooo.com'));
+  assert.ok(!isInternalHost('ccmtc.tw'));
   assert.equal(proxiedSites().length, 8);
   assert.equal(siteHref(getSite('lifetech-train')), '/lifetech-train/');
   assert.equal(siteHref(getSite('drone-awards')), '/drone-awards/');
