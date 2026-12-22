@@ -138,7 +138,7 @@ export const SITES = [
     icon: '🛠️',
     category: 'competition',
     year: '115',
-    status: 'active',
+    status: 'archived', // 2026-12-22 封存（比賽結束）：內容與網址保留
     desc: '115 學年度屏東縣科技教育創意實作競賽生活科技組「災後安全巡檢與緊急救援挑戰」：關卡與場地圖、82 分評分、材料、當日須知與 Q&A。',
     upstream: 'guides', // 2026-12-03 新增，內容在 ../lifetech-guide
     auth: null,
@@ -153,7 +153,7 @@ export const SITES = [
     icon: '🧰',
     category: 'training',
     year: '115',
-    status: 'active',
+    status: 'archived', // 2026-12-22 封存（比賽結束）：內容與網址保留，通行碼照舊
     desc: '生活科技組選手培訓教材：車體實作、警示電路（自保持與無穩態）、ESP32＋PS3 遙控，附互動電路模擬與能力檢核表。',
     upstream: 'guides', // 2026-12-03 新增，與 lifetech 同一專案產生
     // 通行碼值只填在 NAS 的 ccmtc-official/.env（LIFETECH_TRAIN_PASS），cookie／signMessage 上線後不要改

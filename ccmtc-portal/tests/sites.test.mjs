@@ -43,6 +43,10 @@ test('生科選手培訓：通行碼設定與前綴邊界', () => {
   assert.equal(t.loginPath, '/guide-login?site=lifetech-train');
   assert.equal(accessLabel(getSite('lifetech-train')), '需通行碼');
   assert.equal(accessLabel(getSite('lifetech')), null);
+  // 2026-12-22 比賽結束後兩站封存：只改標示，網址與通行碼不變
+  assert.equal(getSite('lifetech').status, 'archived');
+  assert.equal(getSite('lifetech-train').status, 'archived');
+  assert.equal(SITES.lifetech.isPublic, true);
   // /lifetech 是 /lifetech-train 的字首，必須依邊界分開，否則培訓站會被當成公開站放行
   assert.equal(getSiteByPath('/lifetech-train/')?.key, 'lifetech-train');
   assert.equal(getSiteByPath('/lifetech-train/esp32.html')?.key, 'lifetech-train');
