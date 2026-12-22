@@ -10,10 +10,12 @@
 # 密碼只在 NAS 的 sudo 這一步可能用到，且只經 stdin 餵給 `sudo -S`，
 # 不進本機或 NAS 的指令列（見 00_規範/01_機密資料管理規範.md）。
 
-REMOTE_USER="kevinkid"
+# 2026-12-22 起正式站在中心 NAS（CCMTC_NAS）。nas-oldpc 是 ~/.ssh/config 的別名
+# （Tailscale 100.77.55.102，帳號 ccmtc，金鑰綁在別名上，所以這裡用別名而不是 IP）。
+REMOTE_USER="ccmtc"
 # NAS 位址：預設走 Tailscale（對外 22 埠刻意關閉）。在家可改走內網：
-#   export NAS_HOST=192.168.68.113
-REMOTE_HOST="${NAS_HOST:-100.96.102.35}"
+#   export CCMTC_NAS_HOST=<中心 NAS 內網位址>
+REMOTE_HOST="${CCMTC_NAS_HOST:-nas-oldpc}"
 HOST="${REMOTE_USER}@${REMOTE_HOST}"
 SSH_OPTS=(-o StrictHostKeyChecking=no -o ConnectTimeout=20)
 DOCKER_BIN="/var/packages/ContainerManager/target/usr/bin"
@@ -30,7 +32,7 @@ ccmtc_connect_check() {
     if ! ssh "${SSH_OPTS[@]}" -o BatchMode=yes "$HOST" true 2>/dev/null; then
         echo "❌ 金鑰登入失敗（${HOST}）。"
         echo "   公網 22 埠已關，請確認 Tailscale 已連線，"
-        echo "   或改走內網：export NAS_HOST=192.168.68.113"
+        echo "   或改走內網：export CCMTC_NAS_HOST=<中心 NAS 內網位址>"
         return 1
     fi
     echo "✅ 金鑰登入正常"
