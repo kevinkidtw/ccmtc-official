@@ -23,10 +23,10 @@ test('站台清單：key、prefix 唯一且格式正確', () => {
   }
 });
 
-// 2026-12 起只有生科選手培訓需要通行碼；其他說明站維持公開。
-const PASS_SITES = ['lifetech-train'];
+// 2026-12 起生科選手培訓與魷來魷去 116 備賽版需要通行碼；其他說明站維持公開。
+const PASS_SITES = ['lifetech-train', 'squid116'];
 
-test('說明站公開，只有選手培訓教材需通行碼', () => {
+test('說明站公開，只有 PASS_SITES 需通行碼', () => {
   for (const site of Object.values(SITES)) {
     if (PASS_SITES.includes(site.key)) continue;
     assert.equal(site.isPublic, true, `${site.key} 應為公開`);
@@ -52,6 +52,26 @@ test('生科選手培訓：通行碼設定與前綴邊界', () => {
   // 各站 cookie 不得重複
   const cookies = Object.values(SITES).map(s => s.cookie).filter(Boolean);
   assert.equal(new Set(cookies).size, cookies.length);
+});
+
+test('魷來魷去：115 版封存且公開，116 版需通行碼', () => {
+  const old = getSite('squid');
+  assert.equal(old.status, 'archived');
+  assert.equal(accessLabel(old), null);
+  assert.equal(SITES.squid.isPublic, true);
+  const t = SITES.squid116;
+  assert.equal(t.isPublic, false);
+  assert.equal(t.envVar, 'SQUID116_PASS');
+  assert.equal(t.cookie, 'squid116_pass');
+  assert.equal(t.signMessage, 'squid116-v1');
+  assert.equal(t.loginPath, '/guide-login?site=squid116');
+  assert.equal(accessLabel(getSite('squid116')), '需通行碼');
+  // /squid 是 /squid116 的字首，必須依邊界分開，否則 116 版會被當成公開站放行
+  assert.equal(getSiteByPath('/squid116')?.key, 'squid116');
+  assert.equal(getSiteByPath('/squid116/')?.key, 'squid116');
+  assert.equal(getSiteByPath('/squid116/downloads/hr17v2-full.zip')?.key, 'squid116');
+  assert.equal(getSiteByPath('/squid/learn/why.html')?.key, 'squid');
+  assert.equal(getSiteByPath('/squid1'), null);
 });
 
 test('資科訓練保留註冊登入（由 ccmtc-router 處理）', () => {
@@ -146,7 +166,7 @@ test('siteHref 與內部主機判斷', () => {
   assert.equal(siteHref(getSite('training')), '/資科競賽訓練/');
   assert.ok(isInternalHost('guides:80'));
   assert.ok(!isInternalHost('ccmtc.tw'));
-  assert.equal(proxiedSites().length, 8);
+  assert.equal(proxiedSites().length, 9);
   assert.equal(siteHref(getSite('lifetech-train')), '/lifetech-train/');
   assert.equal(siteHref(getSite('drone-awards')), '/drone-awards/');
 });

@@ -25,7 +25,7 @@
  *   upstream   'guides'（共用靜態容器 ccmtc-guides）
  *              | { service, port, envVar, devPort }（舊的獨立容器，逐步遷入 guides）
  *              | { href }（外部或其他路由處理的網址，官網只放連結）
- *   auth       null 表示公開（目前只有 lifetech-train 需通行碼）；否則 { envVar, cookie, signMessage }，由官網 middleware 驗證
+ *   auth       null 表示公開（目前 lifetech-train、squid116 需通行碼）；否則 { envVar, cookie, signMessage }，由官網 middleware 驗證
  *   access     'register' 表示由站台自己要求註冊登入（官網只負責標示）
  *              —— cookie 名稱與 signMessage 一經上線就不要改，否則使用者手上的 cookie 會全部失效。
  *   kicker     登入頁上方的小字（單位 · 賽事）
@@ -106,12 +106,28 @@ export const SITES = [
     icon: '🦑',
     category: 'material',
     year: '115',
-    status: 'active',
+    status: 'archived', // 2026-12-22 封存：內容與網址保留，116 備賽版見下方 squid116
     desc: '115 年度總統盃 AI 素養爭霸賽教材。約 2100 場離線實測，從觀念到實作的完整教學資源。',
     upstream: 'guides', // 2026-11-23 由獨立容器併入 ccmtc-guides
     // 2026-11 起公開。若要恢復通行碼：{ envVar: 'SQUID_PASS', cookie: 'squid_pass', signMessage: 'squid-portal-v1' }
     auth: null,
     kicker: '車城國中 · 115 年度總統盃 AI 素養爭霸賽',
+  },
+  {
+    key: 'squid116',
+    role: 'team',
+    prefix: '/squid116',
+    title: '魷來魷去 AI 教材站（116 備賽版）',
+    short: 'AI 教材站 116',
+    icon: '🦑',
+    category: 'material',
+    year: '116',
+    status: 'active',
+    desc: '116 學年度總統盃 AI 素養爭霸賽「魷來魷去」備賽教材：教學重點與現場流程、分階段研究報告、HR17 改良版積木下載。',
+    upstream: 'guides', // 2026-12-22 新增，內容在 ../squid116-portal
+    // 通行碼值只填在 NAS 的 ccmtc-official/.env（SQUID116_PASS），cookie／signMessage 上線後不要改
+    auth: { envVar: 'SQUID116_PASS', cookie: 'squid116_pass', signMessage: 'squid116-v1' },
+    kicker: '車城科技中心 · 116 學年度總統盃 AI 素養爭霸賽',
   },
   {
     key: 'lifetech',

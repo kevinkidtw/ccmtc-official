@@ -22,6 +22,8 @@ services:
       - R4M_PASS=${R4M_PASS:-}
       # 生活科技競賽選手培訓（/lifetech-train）通行碼，2026-12 起使用；未設定時該站回 503（不會變公開）
       - LIFETECH_TRAIN_PASS=${LIFETECH_TRAIN_PASS:-}
+      # 魷來魷去 AI 教材站 116 備賽版（/squid116）通行碼，2026-12-22 起使用；未設定時該站回 503（不會變公開）
+      - SQUID116_PASS=${SQUID116_PASS:-}
     volumes:
       - ./data:/app/data
       - ./uploads:/app/public/uploads
@@ -62,7 +64,7 @@ services:
 
   # 官網共用靜態說明站（對應 NAS 的 ../ccmtc-guides，純靜態 nginx）
   # 每站一個資料夾，路徑由 portal 的 src/config/sites.mjs 決定
-  # （drone、drone-awards、competition、robot、r4m、squid）。
+  # （drone、drone-awards、competition、robot、r4m、squid、squid116…）。
   guides:
     image: nginx:alpine
     container_name: ccmtc-guides
