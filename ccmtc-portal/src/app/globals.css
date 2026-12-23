@@ -409,6 +409,7 @@ body {
   font-size: 0.75rem;
   font-weight: 700;
 }
+.access-status.is-open { background: #dcfce7; color: #166534; }
 
 .access-card {
   background: var(--card-bg);
