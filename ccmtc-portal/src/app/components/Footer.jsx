@@ -49,6 +49,7 @@ export default function Footer({ resultsUrl }) {
             <div className="footer-links">
               <a href={resultsUrl} target="_blank" rel="noopener noreferrer" className="footer-link">教學成果發佈系統</a>
               <a href="/contests" className="footer-link">競賽專區</a>
+              <a href="/print" className="footer-link">種子教師 3D 列印</a>
               <a href="/competition/" className="footer-link">屏南區智創機器人競賽（封存）</a>
             </div>
           </div>

@@ -28,6 +28,15 @@ export default function QuickAccess({ resultsUrl, siteNews = {} }) {
       href: '/resources',
       sameTab: true,
     },
+    {
+      icon: '🖨️',
+      title: '種子教師 3D 列印',
+      desc: '申請帳號、在家投件教學。種子教師在家也能把模型送到中心的印表機。',
+      linkLabel: '申請與教學',
+      href: '/print',
+      sameTab: true,
+      status: '限種子教師',
+    },
   ];
 
   // 說明站、教材站、榮譽榜都收在競賽專區，首頁不再逐站放卡片（2026-11-23）。
