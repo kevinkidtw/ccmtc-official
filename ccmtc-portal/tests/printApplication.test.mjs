@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateApplication, isEmail, normalizeEmail, isBot, approvedEmails } from '../src/lib/printApplication.mjs';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { AI_PROMPT, COMMON_SIZE, MACHINES, SHOTS, TROUBLES } from '../src/config/printGuide.mjs';
 
 const ok = { school: '範例國小', name: '王小明', email: 'Test.Teacher@Example.com ', consent: true };
@@ -52,4 +52,10 @@ test('操作截圖：檔案存在，且有替代文字與尺寸', () => {
     assert.ok(existsSync(new URL(`../public${image.src}`, import.meta.url)), image.src);
     assert.ok(image.alt && image.width > 0 && image.height > 0, image.src);
   }
+});
+
+test('教學頁：下班後只印已清理的機台，且標記限上班時間', () => {
+  const page = readFileSync(new URL('../src/app/print/page.jsx', import.meta.url), 'utf8');
+  for (const text of ['「列印板已清理」', '「列印板未清理」', '標記已清理（只限上班時間）', '不要用「Any A2L」']) assert.ok(page.includes(text), text);
+  assert.ok(!page.includes('畫面變亮再判斷'));
 });
