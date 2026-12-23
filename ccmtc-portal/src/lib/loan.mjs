@@ -29,6 +29,9 @@ export const showDate = date => {
 export const cleanText = v => (typeof v === 'string'
   ? v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim() : '');
 
+/** 確認信會帶入這些欄位；有網址就退回，免得被拿來寄廣告連結。 */
+const hasUrl = v => /:\/\/|www\.|\.[a-z]{2,}\//i.test(v);
+
 /** 新的歸還日期是否可用；after 有值時（延長）必須比原本的晚。 */
 export function dueDateError(dueDate, today, after = null) {
   if (!isDate(dueDate)) return '請選擇歸還日期';
@@ -60,6 +63,7 @@ export function validateLoan(body, photoCount, today) {
     if (!Number.isInteger(item.photo) || item.photo < 0 || item.photo >= photoCount) return { error: '教具與照片對不上，請重新整理後再試' };
     items.push(item);
   }
+  if ([school, name, ...items.flatMap(i => [i.name, i.assetNo])].some(hasUrl)) return { error: '請不要在欄位裡填網址' };
   if (new Set(items.map(i => i.photo)).size !== photoCount) return { error: '每張照片至少要有一項教具' };
   if (body?.consent !== true) return { error: '請先閱讀並勾選個人資料使用說明' };
   return { data: { school, name, email, dueDate: body.dueDate, items } };

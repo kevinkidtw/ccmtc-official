@@ -6,7 +6,7 @@ export const loanCss = `${printCss}
 .ln section{margin-top:2rem}
 .ln [tabindex="-1"]:focus{outline:none}
 .ln-n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--theme-color);color:#1a1a2e;font-size:1rem;margin-right:.6rem}
-.pg-form input[type=date],.pg-form input[type=password]{width:100%;min-height:48px;font:inherit;font-size:1rem;padding:.6rem .85rem;border:1.5px solid #94a3b8;border-radius:10px;background:#fff}
+.pg-form input[type=date]{width:100%;min-height:48px;font:inherit;font-size:1rem;padding:.6rem .85rem;border:1.5px solid #94a3b8;border-radius:10px;background:#fff}
 .ln-shots{display:grid;gap:1rem;margin-bottom:1rem}
 .ln-shot{display:grid;grid-template-columns:150px 1fr;gap:1rem;background:#fff;border:1px solid #e8edf3;border-radius:16px;padding:1rem}
 .ln-shot>img{width:150px;height:150px;object-fit:cover;border-radius:10px;background:#f1f5f9}

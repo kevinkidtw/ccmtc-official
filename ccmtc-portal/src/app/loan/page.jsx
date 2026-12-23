@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: '教具與設備借用 | 車城自造教育科技中心',
   description: '教師借用中心教具與設備的登記頁面。',
+  robots: { index: false }, // 不需要通行碼，至少不讓搜尋引擎帶人進來
 };
 
 export default function LoanPage() {

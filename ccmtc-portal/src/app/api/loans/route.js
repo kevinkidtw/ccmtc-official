@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { getBaseOrigin } from '@/lib/siteAuth';
 import { json, clientIp } from '@/lib/teacherSession';
-import { guard, checkPass, hit, sendLoanMail, withItems } from '@/lib/loanServer';
+import { guard, hit, createLimited, sendLoanMail, withItems } from '@/lib/loanServer';
 import { validateLoan, isJpeg, taipeiDate, MAX_PHOTOS, MAX_PHOTO_BYTES } from '@/lib/loan.mjs';
 
 /** 送出借用登記：存資料與照片，再寄確認信。只能寫入，沒有查詢功能。 */
@@ -11,9 +11,7 @@ export async function POST(req) {
   if (denied) return denied;
   if (!(Number(req.headers.get('content-length')) <= MAX_PHOTOS * MAX_PHOTO_BYTES + 100000)) return json({ error: '照片總大小過大' }, 413);
   const form = await req.formData().catch(() => null);
-  const refused = checkPass(req, form?.get('pass'));
-  if (refused) return refused;
-
+  if (!form) return json({ error: '格式錯誤' }, 400);
   let body;
   try { body = JSON.parse(form.get('data')); } catch { return json({ error: '格式錯誤' }, 400); }
   const files = form.getAll('photo');
@@ -26,7 +24,7 @@ export async function POST(req) {
     if (!isJpeg(buf)) return json({ error: '照片格式不正確或太大，請重新拍攝' }, 400);
     photos.push(buf);
   }
-  const limited = hit(['create', clientIp(req)], ['createAll', 'all']);
+  const limited = (await createLimited(data.email)) || hit(['create', clientIp(req)]);
   if (limited) return limited;
 
   let loan;

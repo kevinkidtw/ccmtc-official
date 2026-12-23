@@ -27,8 +27,6 @@ async function shrink(file) {
 const errorOf = async res => (await res.json().catch(() => ({}))).error || '連線有問題，請稍後再試';
 
 export default function LoanForm({ minDate, maxDate }) {
-  const [pass, setPass] = useState('');
-  const [unlocked, setUnlocked] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [shots, setShots] = useState([]); // [{ id, blob, url, state, items: [{ id, name, assetNo }] }]
   const [step, setStep] = useState('edit'); // edit → review → done
@@ -37,7 +35,11 @@ export default function LoanForm({ minDate, maxDate }) {
   const [result, setResult] = useState(null);
   const nextId = useRef(1);
   const topRef = useRef(null);
-  useEffect(() => { if (step !== 'edit' || unlocked) topRef.current?.focus(); }, [step, unlocked]);
+  const opened = useRef(false);
+  useEffect(() => { // 換步驟時才移動焦點，剛打開頁面時不動
+    if (opened.current) topRef.current?.focus();
+    opened.current = true;
+  }, [step]);
 
   const newItem = (i = {}) => ({ id: nextId.current++, name: '', assetNo: '', ...i });
   const patch = (id, fn) => setShots(list => list.map(s => (s.id === id ? { ...s, ...fn(s) } : s)));
@@ -46,19 +48,8 @@ export default function LoanForm({ minDate, maxDate }) {
     setForm(f => ({ ...f, [key]: value }));
   };
 
-  const unlock = async e => {
-    e.preventDefault();
-    setBusy(true); setError('');
-    try {
-      const res = await fetch('/api/loans/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass }) });
-      if (res.ok) setUnlocked(true); else setError(await errorOf(res));
-    } catch { setError('連線失敗，請檢查網路後再試一次'); }
-    setBusy(false);
-  };
-
   const recognize = async shot => {
     const body = new FormData();
-    body.append('pass', pass);
     body.append('photo', shot.blob, 'photo.jpg');
     try {
       const res = await fetch('/api/loans/recognize', { method: 'POST', body });
@@ -104,7 +95,6 @@ export default function LoanForm({ minDate, maxDate }) {
     if (busy) return;
     setBusy(true); setError('');
     const body = new FormData();
-    body.append('pass', pass);
     body.append('data', JSON.stringify(payload()));
     shots.forEach(s => body.append('photo', s.blob, 'photo.jpg'));
     try {
@@ -115,22 +105,6 @@ export default function LoanForm({ minDate, maxDate }) {
   };
 
   const alert = error && <div className="pg-err wide" role="alert">{error}</div>;
-
-  if (!unlocked) {
-    return (
-      <section>
-        <form className="pg-card pg-form" onSubmit={unlock}>
-          <div className="wide">
-            <label className="f" htmlFor="ln-pass">借用通行碼</label>
-            <input id="ln-pass" type="password" required maxLength={100} autoComplete="off" value={pass} onChange={e => setPass(e.target.value)} />
-            <small>由中心提供給老師，不知道的話請洽中心。</small>
-          </div>
-          {alert}
-          <button className="btn-primary wide" type="submit" disabled={busy}>{busy ? '確認中…' : '開始登記'}</button>
-        </form>
-      </section>
-    );
-  }
 
   if (step === 'done') {
     return (

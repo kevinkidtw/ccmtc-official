@@ -26,7 +26,6 @@ services:
       - SQUID116_PASS=${SQUID116_PASS:-}
       # 教具與設備借用（/loan），2026-12-23。LOAN_ENABLED=1 才會開放；值只寫在 NAS 的 .env
       - LOAN_ENABLED=${LOAN_ENABLED:-}
-      - LOAN_PASS=${LOAN_PASS:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - LOAN_AI_DAILY=${LOAN_AI_DAILY:-}
       - LOAN_AI_MONTHLY=${LOAN_AI_MONTHLY:-}

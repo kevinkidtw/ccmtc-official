@@ -1,7 +1,6 @@
 import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
 import { getBaseOrigin } from '@/lib/siteAuth';
-import { safeEqual } from '@/lib/adminSession.mjs';
 import { createLoginLimiter, isSameOrigin } from '@/lib/teacherAuth.mjs';
 import { json, clientIp } from '@/lib/teacherSession';
 import { buildMail } from '@/lib/loanMail.mjs';
@@ -10,20 +9,21 @@ import { needsReminder, taipeiDate, taipeiHour } from '@/lib/loan.mjs';
 /** 借用系統伺服器端共用。LOAN_ENABLED 不是 1 時，頁面與 API 都回 404。 */
 export const loanEnabled = () => process.env.LOAN_ENABLED === '1';
 export const MAX_MAIL_FAILS = 5;
+const MAX_DAILY_LOANS = 50;
+const MAX_DAILY_PER_EMAIL = 5;
+const BUSY = '目前使用次數過多，請晚一點再試，或直接聯絡中心';
 
 const HOUR = 3600000;
 const limits = globalThis.__loanLimits || (globalThis.__loanLimits = {
-  pass: createLoginLimiter({ max: 10, windowMs: HOUR }),                // 通行碼輸錯（每 IP）
-  recognize: createLoginLimiter({ max: 60, windowMs: HOUR }),           // 同校共用 IP，放寬；全站用量上限見 loanVision.js
-  create: createLoginLimiter({ max: 20, windowMs: HOUR }),
-  createAll: createLoginLimiter({ max: 100, windowMs: 24 * HOUR }),     // 控制寄信量
+  recognize: createLoginLimiter({ max: 40, windowMs: HOUR }),           // 每 IP；同校共用 IP，放寬；全站用量上限見 loanVision.js
+  create: createLoginLimiter({ max: 10, windowMs: HOUR }),              // 每 IP；另見 createLimited
   manage: createLoginLimiter({ max: 120, windowMs: HOUR }),
   extend: createLoginLimiter({ max: 5, windowMs: 24 * HOUR }),          // 每筆借用
 });
 
 /** 記一次使用；超過上限回傳 429，否則 null。 */
 export function hit(...pairs) {
-  if (pairs.some(([k, key]) => limits[k].blocked(key))) return json({ error: '目前使用次數過多，請晚一點再試，或直接聯絡中心' }, 429);
+  if (pairs.some(([k, key]) => limits[k].blocked(key))) return json({ error: BUSY }, 429);
   pairs.forEach(([k, key]) => limits[k].fail(key));
   return null;
 }
@@ -36,15 +36,14 @@ export function guard(req) {
   return null;
 }
 
-/** 借用通行碼。沒設定時不放行：漏填設定不該變成對外公開。 */
-export function checkPass(req, value) {
-  const pass = process.env.LOAN_PASS;
-  if (!pass) return json({ error: '借用系統尚未設定通行碼，請聯絡中心' }, 503);
-  const ip = clientIp(req);
-  if (limits.pass.blocked(ip)) return json({ error: '輸入錯誤太多次，請一小時後再試，或直接聯絡中心' }, 429);
-  if (safeEqual(String(value || '').normalize('NFKC').trim(), pass)) return null;
-  limits.pass.fail(ip);
-  return json({ error: '借用通行碼不正確' }, 401);
+/**
+ * 登記不需要通行碼，所以用資料庫計數限制寄信量，容器重啟也不會歸零：
+ * 全站與同一個 Email 在 24 小時內各有上限，避免有人拿來對別人大量寄信。
+ */
+export async function createLimited(email) {
+  const createdAt = { gte: new Date(Date.now() - 24 * HOUR) };
+  const [all, mine] = await Promise.all([prisma.loan.count({ where: { createdAt } }), prisma.loan.count({ where: { createdAt, email } })]);
+  return all >= MAX_DAILY_LOANS || mine >= MAX_DAILY_PER_EMAIL ? json({ error: BUSY }, 429) : null;
 }
 
 export const withItems = { items: { orderBy: { sortOrder: 'asc' } } };

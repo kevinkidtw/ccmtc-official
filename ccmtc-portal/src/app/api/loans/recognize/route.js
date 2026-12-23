@@ -1,5 +1,5 @@
 import { json, clientIp } from '@/lib/teacherSession';
-import { guard, checkPass, hit } from '@/lib/loanServer';
+import { guard, hit } from '@/lib/loanServer';
 import { recognizePhoto, takeQuota, visionReady } from '@/lib/loanVision';
 import { isJpeg, MAX_PHOTO_BYTES } from '@/lib/loan.mjs';
 
@@ -9,9 +9,7 @@ export async function POST(req) {
   if (denied) return denied;
   if (!(Number(req.headers.get('content-length')) <= MAX_PHOTO_BYTES + 10000)) return json({ error: '照片太大' }, 413);
   const form = await req.formData().catch(() => null);
-  const refused = checkPass(req, form?.get('pass'));
-  if (refused) return refused;
-  const file = form.get('photo');
+  const file = form?.get('photo');
   const buf = typeof file?.arrayBuffer === 'function' ? Buffer.from(await file.arrayBuffer()) : null;
   if (!isJpeg(buf)) return json({ error: '照片格式不正確' }, 400);
   if (!visionReady()) return json({ error: '目前沒有開啟自動辨識，請自行填寫' }, 503);

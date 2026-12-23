@@ -24,10 +24,14 @@ test('借用：缺欄位、照片對不上、未同意都退回', () => {
   const item = ok.items[0];
   for (const [bad, photos = 1] of [
     [{ school: '' }], [{ name: ' ' }], [{ email: 'a@b' }], [{ dueDate: today }], [{ dueDate: '2028-01-01' }], [{ consent: 'true' }],
-    [{ items: [] }], [{ items: [{ ...item, name: '' }] }], [{ items: [{ ...item, photo: 1 }] }], [{ items: [{ ...item, photo: '0' }] }],
+    [{ items: [] }], [{ school: 'https://a.example' }], [{ name: 'www.a.example' }], [{ items: [{ ...item, name: '點 a.example/x' }] }], [{ items: [{ ...item, name: '' }] }], [{ items: [{ ...item, photo: 1 }] }], [{ items: [{ ...item, photo: '0' }] }],
     [{ items: Array(MAX_ITEMS + 1).fill(item) }], [{}, 0], [{}, 2], [{}, 9],
   ]) assert.ok(validateLoan({ ...ok, ...bad }, photos, today).error, JSON.stringify(bad));
   assert.ok(validateLoan(null, 1, today).error);
+});
+
+test('借用：一般品名裡的英文、斜線和小數點不受影響', () => {
+  for (const name of ['micro:bit V2.2', 'Arduino Node.js 教材', 'LEGO SPIKE 3.0/擴充組']) assert.ok(validateLoan({ ...ok, items: [{ ...ok.items[0], name }] }, 1, today).data, name);
 });
 
 test('延長：一定要比原本晚，逾期後也能延長', () => {
