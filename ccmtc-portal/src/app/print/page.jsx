@@ -61,8 +61,12 @@ export default function PrintPage() {
           <ol className="pg-steps">
             <li><h3>開啟 <Site /></h3><p>在 Email 欄輸入申請時填的 Email，按藍色的「Send login code」。上面的「Cloudflare」按鈕不用按。</p><Shot name="email" /></li>
             <li><h3>到信箱收驗證碼</h3><p>把信中的驗證碼填回網頁。沒收到信，先看垃圾郵件，再確認 Email 有沒有打錯。</p></li>
-            <li><h3>進入列印系統</h3><p>如果又看到登入畫面，按「Cloudflare Access」即可，不用輸入密碼。左邊選單看得到「印表機」和「列印佇列」就完成了。</p><Shot name="home" /></li>
+            <li><h3>進入列印系統</h3><p>接著會短暫出現 Bambuddy 登入畫面，<b>請先不要按，等約 3–5 秒會自動跳轉進去</b>。超過 10 秒沒有動，再按「Cloudflare Access」，不用輸入密碼。</p><p>左邊選單看得到「印表機」和「列印佇列」就完成了。</p><Shot name="home" /></li>
           </ol>
+          <div className="pg-card" style={{ marginTop: '1rem' }}>
+            <h3>用公用電腦時，記得完整登出</h3>
+            <p>只按 Bambuddy 的登出，幾秒後又會自動登入。用完請按「<a href="https://print.ccmtc.tw/cdn-cgi/access/logout" target="_blank" rel="noopener noreferrer"><b>完整登出</b></a>」，再關閉所有列印系統的分頁。下一個人就需要重新用 Email 驗證。</p>
+          </div>
         </section>
 
         <section id="print">

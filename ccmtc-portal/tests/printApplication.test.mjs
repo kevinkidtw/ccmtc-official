@@ -59,3 +59,9 @@ test('教學頁：下班後只印已清理的機台，且標記限上班時間',
   for (const text of ['「列印板已清理」', '「列印板未清理」', '標記已清理（只限上班時間）', '不要用「Any A2L」']) assert.ok(page.includes(text), text);
   assert.ok(!page.includes('畫面變亮再判斷'));
 });
+
+test('教學頁：登入會自動跳轉，公用電腦有完整登出連結', () => {
+  const page = readFileSync(new URL('../src/app/print/page.jsx', import.meta.url), 'utf8');
+  for (const text of ['請先不要按，等約 3–5 秒會自動跳轉進去', '用公用電腦時，記得完整登出', '<a href="https://print.ccmtc.tw/cdn-cgi/access/logout" target="_blank"']) assert.ok(page.includes(text), text);
+  assert.ok(!page.includes('如果又看到登入畫面'));
+});
