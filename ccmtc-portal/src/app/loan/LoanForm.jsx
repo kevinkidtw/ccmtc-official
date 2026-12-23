@@ -62,7 +62,7 @@ export default function LoanForm({ minDate, maxDate }) {
     body.append('photo', shot.blob, 'photo.jpg');
     try {
       const res = await fetch('/api/loans/recognize', { method: 'POST', body });
-      if (!res.ok) throw new Error();
+      if (!res.ok) { const note = await errorOf(res); patch(shot.id, () => ({ state: 'fail', note })); return; }
       const { items } = await res.json();
       // 辨識期間老師已經自己填了，就不要蓋掉
       patch(shot.id, s => (s.items.some(i => i.name || i.assetNo) ? { state: '' }
@@ -185,7 +185,7 @@ export default function LoanForm({ minDate, maxDate }) {
             <div className="ln-shot" key={s.id}>
               <img src={s.url} alt={`第 ${n + 1} 張教具照片`} />
               <div>
-                <p className={`ln-note${s.state === 'none' || s.state === 'fail' ? ' ln-warn' : ''}`} role="status">{NOTE[s.state]}</p>
+                <p className={`ln-note${s.state === 'none' || s.state === 'fail' ? ' ln-warn' : ''}`} role="status">{s.note || NOTE[s.state]}</p>
                 {s.items.map(i => {
                   const edit = key => e => patch(s.id, x => ({ items: x.items.map(y => (y.id === i.id ? { ...y, [key]: e.target.value } : y)) }));
                   return (
@@ -239,7 +239,7 @@ export default function LoanForm({ minDate, maxDate }) {
               <li>蒐集單位：車城自造教育及科技中心。</li>
               <li>用途：登記借用、寄送確認與提醒信、聯絡歸還事宜，不作其他用途。</li>
               <li>資料：學校、姓名、Email 和教具照片。只有中心管理者看得到，不會公開。</li>
-              <li>教具照片會傳到 Anthropic 的 AI 服務（伺服器在國外）辨識名稱和編號，不會附上你的姓名和 Email。請不要拍到人。</li>
+              <li>教具照片會傳到 Google 的 Gemini AI 服務（伺服器可能在國外）辨識名稱和編號，不會附上你的姓名和 Email。請不要拍到人。</li>
               <li>你可以隨時向中心要求查詢、更正或刪除。不提供這些資料，就無法借用。</li>
             </ul>
           </div>

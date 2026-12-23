@@ -14,8 +14,7 @@ export const MAX_MAIL_FAILS = 5;
 const HOUR = 3600000;
 const limits = globalThis.__loanLimits || (globalThis.__loanLimits = {
   pass: createLoginLimiter({ max: 10, windowMs: HOUR }),                // 通行碼輸錯（每 IP）
-  recognize: createLoginLimiter({ max: 60, windowMs: HOUR }),           // 同校共用 IP，放寬
-  recognizeAll: createLoginLimiter({ max: 200, windowMs: 24 * HOUR }),  // 控制辨識費用
+  recognize: createLoginLimiter({ max: 60, windowMs: HOUR }),           // 同校共用 IP，放寬；全站用量上限見 loanVision.js
   create: createLoginLimiter({ max: 20, windowMs: HOUR }),
   createAll: createLoginLimiter({ max: 100, windowMs: 24 * HOUR }),     // 控制寄信量
   manage: createLoginLimiter({ max: 120, windowMs: HOUR }),

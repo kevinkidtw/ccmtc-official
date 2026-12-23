@@ -120,6 +120,10 @@ try {
       "data" BLOB NOT NULL
     );
     CREATE INDEX IF NOT EXISTS "LoanPhoto_loanId_idx" ON "LoanPhoto" ("loanId");
+    CREATE TABLE IF NOT EXISTS "LoanAiUsage" (
+      "day" TEXT NOT NULL PRIMARY KEY,
+      "count" INTEGER NOT NULL DEFAULT 0
+    );
   `);
 
   console.log('[migrate] Creating Counter table if not exists...');

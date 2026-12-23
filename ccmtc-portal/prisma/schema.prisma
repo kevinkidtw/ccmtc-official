@@ -100,6 +100,12 @@ model LoanPhoto {
   @@index([loanId])
 }
 
+// 照片自動辨識每天用了幾次（台灣日期），用來控制費用。
+model LoanAiUsage {
+  day   String @id
+  count Int    @default(0)
+}
+
 model CourseResource {
   id          String   @id @default(cuid())
   courseName  String
