@@ -1,0 +1,187 @@
+import NavBar from '../components/NavBar';
+import Footer from '../components/Footer';
+import ApplyForm from './ApplyForm';
+import CopyPrompt from './CopyPrompt';
+import { printCss } from './printStyles';
+import { AI_PROMPT, COMMON_SIZE, MACHINES, PRINT_SITE, SHOTS, TROUBLES, WORK_HOURS } from '@/config/printGuide.mjs';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: '種子教師 3D 列印 | 車城自造教育科技中心',
+  description: '種子教師申請開通中心 3D 列印系統，以及在家投件、用 AI 做模型的步驟。',
+};
+
+/** 截圖設定在 printGuide.mjs 的 SHOTS；還沒有圖時顯示「截圖待補」。 */
+const Shot = ({ name }) => {
+  const { caption, images, pair } = SHOTS[name];
+  if (!images.length) return <div className="pg-shot">截圖待補：{caption}</div>;
+  return (
+    <figure className="pg-fig">
+      <div className={pair ? 'pg-pair' : undefined}>
+        {images.map(i => (
+          <a key={i.src} href={i.src} target="_blank" rel="noreferrer">
+            <img src={i.src} alt={i.alt} width={i.width} height={i.height} style={{ maxWidth: i.width }} loading="lazy" decoding="async" />
+          </a>
+        ))}
+      </div>
+      <figcaption>{caption}（點圖可放大）</figcaption>
+    </figure>
+  );
+};
+const Site = () => <a href={PRINT_SITE} target="_blank" rel="noreferrer">print.ccmtc.tw</a>;
+
+export default function PrintPage() {
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: printCss }} />
+      <NavBar />
+      <main className="pg">
+        <header className="pg-hero">
+          <h1>種子教師 3D 列印</h1>
+          <p className="pg-lead">在家也能把模型送到中心的印表機。第一次使用請先申請開通，之後照步驟操作就可以。</p>
+          <nav className="pg-jumps" aria-label="本頁內容">
+            <a className="pg-jump" href="#apply">申請開通</a>
+            <a className="pg-jump" href="#print">在家投件</a>
+            <a className="pg-jump" href="#ai">用 AI 做模型</a>
+            <a className="pg-jump" href="#trouble">遇到狀況</a>
+            <a className="pg-jump pg-wide" href="#contact">取件與回報</a>
+          </nav>
+        </header>
+
+        <section id="apply">
+          <h2>申請開通</h2>
+          <p className="pg-lead">每位老師用自己的 Email 登入，不用另外記密碼。</p>
+          <ApplyForm />
+        </section>
+
+        <section id="login">
+          <h2>第一次登入</h2>
+          <p className="pg-lead">收到中心的開通通知後再開始。</p>
+          <ol className="pg-steps">
+            <li><h3>開啟 <Site /></h3><p>在 Email 欄輸入申請時填的 Email，按藍色的「Send login code」。上面的「Cloudflare」按鈕不用按。</p><Shot name="email" /></li>
+            <li><h3>到信箱收驗證碼</h3><p>把信中的驗證碼填回網頁。沒收到信，先看垃圾郵件，再確認 Email 有沒有打錯。</p></li>
+            <li><h3>進入列印系統</h3><p>如果又看到登入畫面，按「Cloudflare Access」即可，不用輸入密碼。左邊選單看得到「印表機」和「列印佇列」就完成了。</p><Shot name="home" /></li>
+          </ol>
+        </section>
+
+        <section id="print">
+          <h2>在家投件</h2>
+          <p className="pg-lead">24 小時都可以投件和開始列印，只要板子上沒有任何東西。你不在機台旁邊，所以每次開始前都要自己從攝影機確認。</p>
+          <div className="pg-order">
+            <h3>順序不能顛倒</h3>
+            <ol><li>看攝影機</li><li>標記已清理</li><li>開始列印</li><li>看第一層</li></ol>
+            <p>如果先按開始，之後只要有人標記已清理，機台就會自己動起來。板子上若還有東西，可能會撞壞機台。</p>
+          </div>
+          <ol className="pg-steps">
+            <li>
+              <h3>上傳切片檔</h3>
+              <p>在 Bambu Studio 選對機型，匯出切片檔（檔名結尾是 .gcode.3mf）。到「檔案管理器」，按右上角的「上傳」。</p>
+              <p>用 AI 投件的話，AI 會直接排進佇列等你開始，請從第 3 步做起。</p>
+            </li>
+            <li>
+              <h3>設定並送進佇列</h3>
+              <p>滑到檔案上，按右下角的三個點，選「列印」。這時只會開啟設定視窗，還不會列印。</p>
+              <p className="pg-alert"><b>一定要把「何時列印」改成「佇列」。</b>預設的「盡快」會在機台閒置時立刻開始列印。</p>
+              <ul>
+                <li><b>選機台</b>：在「Specific Printer」勾選一台。</li>
+                <li><b>選料槽</b>：展開「耗材對應」，選你要用的線材。系統預設的不一定對，看到「顏色不符」更要核對。</li>
+                <li><b>何時列印</b>：改選「佇列」，再勾選下面出現的「要求手動開始」。</li>
+                <li><b>送出</b>：確認都對了，按最下面綠色的「列印」，檔案就會排進佇列等候。</li>
+              </ul>
+              <Shot name="add" />
+            </li>
+            <li>
+              <h3>核對機台和料槽</h3>
+              <p>到「列印佇列」找到自己的檔案，狀態應該是「等待中」和「已暫存」。確認印表機、線材種類、顏色和料槽都正確。</p>
+              <p>料槽會寫成代號，數字就是第幾號槽。例如 A2L 的 G2 是 2 號槽，A1 的 A2 也是 2 號槽。</p>
+              <p>要修改就按鉛筆，要取消就按紅色的 X。A2L 和 A1 的切片檔不能互換。</p>
+              <Shot name="check" />
+            </li>
+            <li>
+              <h3>機台停下後，看攝影機</h3>
+              <p>到「印表機」開啟那一台的攝影機，確認板子上沒有成品、工具或殘料。列印中板子會移動，看不清楚，要等機台完全停下再看。</p>
+              <p>下班後中心會關燈，開啟攝影機時印表機會自動開燈。請等幾秒，畫面變亮再判斷。</p>
+              <p>薄的成品，或顏色和板子接近的成品，畫面上可能看不出來。不確定就先不要印，在種子教師 LINE 群組請中心確認。</p>
+              <Shot name="plate" />
+            </li>
+            <li>
+              <h3>標記已清理</h3>
+              <p>確定板子是空的，才按「將列印板標記為已清理」。沒有出現這個按鈕，表示這一台不用再標記。</p>
+              <p>板子上有東西時，檔案留在佇列裡等就好，<b>不要標記，也不要按開始</b>。</p>
+            </li>
+            <li>
+              <h3>開始列印</h3>
+              <p>回到「列印佇列」，按自己檔案右側的綠色三角形，滑過去會顯示「開始列印」。只按一次，沒反應先重新整理，不要連按。</p>
+            </li>
+            <li>
+              <h3>看完第一層再離開</h3>
+              <p>機台會先加熱和校正幾分鐘。從攝影機看到第一層平整地黏在板子上，才算開始順利；有問題就按「停止列印」。</p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="ai">
+          <h2>用 AI 做模型</h2>
+          <p className="pg-lead">大多數老師用方法 A 就夠了，電腦只需要安裝免費的切片軟體 Bambu Studio。</p>
+          <div className="pg-card">
+            <h3>方法 A：請 AI 做模型，自己投件</h3>
+            <p>把下面這段貼給你常用的 AI，再改成你要的內容。AI 要能產生檔案才行；如果它只給程式碼，請它改成可以下載的 STL 檔。</p>
+            <CopyPrompt text={AI_PROMPT} />
+            <p style={{ marginTop: '1rem' }}>拿到模型後，用 Bambu Studio 打開檢查尺寸並切片，再照<a href="#print">在家投件</a>的步驟送出。</p>
+            <table className="pg-table">
+              <thead><tr><th>機台</th><th>最大列印範圍（長 × 寬 × 高）</th></tr></thead>
+              <tbody>
+                {MACHINES.map(m => (
+                  <tr key={m.model}><td><b>{m.model}</b><br />{m.names.join('、')}</td><td>{m.size.join(' × ')} mm</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p>想要每一台都能印，成品請小於 {COMMON_SIZE.join(' × ')} mm。</p>
+          </div>
+          <div className="pg-card" style={{ marginTop: '1rem' }}>
+            <h3>方法 B：安裝 PrintLab，讓 AI 直接投件</h3>
+            <p>適合常常列印、願意在電腦上安裝軟體的老師。AI 會幫你切片、檢查並排進佇列，但<b>不能替你開始列印</b>，最後仍然要你看過攝影機再按開始。</p>
+            <ul className="pg-list">
+              <li>申請時勾選「讓 AI 直接投件」，中心會另外聯絡你。</li>
+              <li>安裝檔、設定說明和投件金鑰都向中心領取。網路上的公開版沒有投件到中心的功能。</li>
+              <li>金鑰是老師們共用的，請不要貼到對話、群組、文件或簡報。不小心外流，請馬上在種子教師 LINE 群組通知中心更換，但不要貼出金鑰內容。</li>
+              <li>檔名請寫上學校和姓名，大家才知道是誰投的。</li>
+              <li>投件到 A2L 時，機台必須開機連線，選到的料槽也要有線材，否則會被擋下。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="trouble">
+          <h2>遇到狀況</h2>
+          <p className="pg-lead">不確定的時候，先停下來問，不要重複按。</p>
+          <div className="pg-faq">
+            {TROUBLES.map(t => (
+              <details key={t.key}>
+                <summary><span aria-hidden="true">{t.icon}</span>{t.title}</summary>
+                <ul>{t.steps.map(s => <li key={s}>{s}</li>)}</ul>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section id="contact">
+          <h2>時段、取件與回報</h2>
+          <div className="pg-card">
+            <table className="pg-table">
+              <tbody>
+                <tr><th>投件時間</th><td><b>24 小時都可以</b>，前提是攝影機確認板子上沒有任何東西。</td></tr>
+                <tr><th>列印完成</th><td>中心人員會在上班時間取下成品，放到取件收納區，再到種子教師 LINE 群組通知你。</td></tr>
+                <tr><th>下班後印完</th><td>成品會留在板子上，要等上班時間取下後，那一台才能印下一件。</td></tr>
+                <tr><th>取件時間</th><td>上班時間自行到中心取件：{WORK_HOURS}。請等收到通知再來。</td></tr>
+                <tr><th>印到一半失敗</th><td>中心人員會在上班時間處理。能排除就讓它繼續印完，不能排除會在群組告訴你。</td></tr>
+                <tr><th>問題回報</th><td>請在種子教師 LINE 群組提出，附上機台名稱和檔名。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <Footer resultsUrl={process.env.RESULTS_URL || 'http://localhost:3010'} />
+    </>
+  );
+}

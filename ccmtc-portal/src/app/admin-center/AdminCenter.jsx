@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import ResourcesAdmin from './ResourcesAdmin';
 import TeachersAdmin from './TeachersAdmin';
 import ResultsAdmin from './ResultsAdmin';
+import PrintAdmin from './PrintAdmin';
 import { SITES } from '@/config/sites.mjs';
 import { STATUS_LABEL } from '@/lib/newsFormat.mjs';
 
@@ -14,6 +15,7 @@ const TABS = [
   { key: 'teachers', label: '👩‍🏫 教師帳號' },
   { key: 'resources', label: '📚 課程資源' },
   { key: 'results', label: '📸 教學成果' },
+  { key: 'print', label: '🖨️ 3D 列印申請' },
 ];
 const isTab = (k) => TABS.some(t => t.key === k);
 
@@ -29,6 +31,7 @@ export default function AdminCenter({ onLogout }) {
   const [msg, setMsg] = useState(null);
   const [form, setForm] = useState({ title: '', content: '', category: '一般公告', isPinned: false, siteKey: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [printPending, setPrintPending] = useState(0); // 3D 列印申請待審核數
   const [selectedFile, setSelectedFile] = useState(null);
   // 本元件只在瀏覽器端、確認登入後才顯示，初始化時就能讀網址，避免先閃一下「最新消息」
   const [tab, setTab] = useState(() => {
@@ -58,6 +61,12 @@ export default function AdminCenter({ onLogout }) {
   };
 
   useEffect(() => { fetchList(); }, []);
+  useEffect(() => {
+    fetch('/api/admin/print-applications')
+      .then(r => (r.ok ? r.json() : []))
+      .then(rows => setPrintPending(rows.filter(a => a.status === 'pending').length))
+      .catch(() => {});
+  }, []);
 
   const showMsg = (text, ok = true) => {
     setMsg({ text, ok });
@@ -182,6 +191,7 @@ export default function AdminCenter({ onLogout }) {
               className={`admin-tab${tab === t.key ? ' active' : ''}`} onClick={() => chooseTab(t.key)}>
               {t.label}
               {t.key === 'news' && pending.length > 0 && <span className="admin-tab-badge">{pending.length}</span>}
+              {t.key === 'print' && printPending > 0 && <span className="admin-tab-badge">{printPending}</span>}
             </button>
           ))}
         </div>
@@ -435,6 +445,7 @@ export default function AdminCenter({ onLogout }) {
         {tab === 'teachers' && <TeachersAdmin />}
         {tab === 'resources' && <ResourcesAdmin />}
         {tab === 'results' && <ResultsAdmin />}
+        {tab === 'print' && <PrintAdmin onPending={setPrintPending} />}
       </div>
     </div>
   );

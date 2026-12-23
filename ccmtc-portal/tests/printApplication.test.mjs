@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validateApplication, isEmail, normalizeEmail, isBot, approvedEmails } from '../src/lib/printApplication.mjs';
+import { existsSync } from 'node:fs';
+import { AI_PROMPT, COMMON_SIZE, MACHINES, SHOTS, TROUBLES } from '../src/config/printGuide.mjs';
+
+const ok = { school: '範例國小', name: '王小明', email: 'Test.Teacher@Example.com ', consent: true };
+
+test('申請：整理欄位，Email 轉小寫，狀態等多餘欄位不會帶入', () => {
+  const { data } = validateApplication({ ...ok, name: ' 王\u202e小明\n', status: 'approved', id: 'x' });
+  assert.deepEqual(data, { school: '範例國小', name: '王 小明', email: 'test.teacher@example.com', wantsAi: false });
+  assert.equal(validateApplication({ ...ok, wantsAi: 'yes' }).data.wantsAi, false);
+  assert.equal(validateApplication({ ...ok, wantsAi: true }).data.wantsAi, true);
+});
+
+test('申請：缺欄位、過長、未同意都退回', () => {
+  for (const bad of [{ school: '' }, { name: '  ' }, { name: '王'.repeat(41) }, { school: ['a'] }, { email: 'abc' },
+    { email: { a: 1 } }, { consent: false }, { consent: 'true' }]) {
+    assert.ok(validateApplication({ ...ok, ...bad }).error, JSON.stringify(bad));
+  }
+  assert.ok(validateApplication(null).error);
+});
+
+test('Email：擋下會混進多筆或特殊字元的寫法', () => {
+  for (const e of ['a@b.tw', 'a.b+c@mail.edu.tw']) assert.ok(isEmail(e), e);
+  for (const e of ['a@b', 'a b@c.tw', 'a@b.tw,c@d.tw', 'a@b.tw\nc@d.tw', '=cmd@b.tw', '"a"@b.tw', 'a..b@c.tw', 'a.@c.tw', '@c.tw',
+    `${'a'.repeat(65)}@b.tw`]) assert.ok(!isEmail(normalizeEmail(e)), e);
+});
+
+test('隱藏欄位有值視為自動程式', () => {
+  assert.ok(isBot({ website: 'http://x' }));
+  assert.ok(!isBot({ website: ' ' }) && !isBot({}) && !isBot(null));
+});
+
+test('只複製已通過的 Email，去重複並排序', () => {
+  assert.equal(approvedEmails([
+    { status: 'approved', email: 'b@x.tw' }, { status: 'pending', email: 'p@x.tw' },
+    { status: 'approved', email: 'a@x.tw' }, { status: 'approved', email: 'a@x.tw' }, { status: 'rejected', email: 'r@x.tw' },
+  ]), 'a@x.tw\nb@x.tw');
+  assert.equal(approvedEmails([]), '');
+});
+
+test('教學內容：共同範圍取最小值，提示詞用同一組數字，公開內容不含 Email', () => {
+  assert.deepEqual(COMMON_SIZE, [256, 256, 256]);
+  assert.ok(AI_PROMPT.includes('256 × 256 × 256 mm'));
+  assert.doesNotMatch(JSON.stringify({ AI_PROMPT, MACHINES, TROUBLES }), /[^\s"]+@[^\s"]+\.[a-z]/i);
+});
+
+test('操作截圖：檔案存在，且有替代文字與尺寸', () => {
+  for (const image of Object.values(SHOTS).flatMap(s => s.images)) {
+    assert.match(image.src, /^\/print-guide\/[a-z0-9-]+\.(png|jpg)$/);
+    assert.ok(existsSync(new URL(`../public${image.src}`, import.meta.url)), image.src);
+    assert.ok(image.alt && image.width > 0 && image.height > 0, image.src);
+  }
+});

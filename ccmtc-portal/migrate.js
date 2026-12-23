@@ -64,6 +64,24 @@ try {
     )
   `).run();
 
+  // 2026-12-23 種子教師 3D 列印申請（/print）
+  console.log('[migrate] Creating PrintApplication table if not exists...');
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS "PrintApplication" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "school" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "email" TEXT NOT NULL UNIQUE,
+      "wantsAi" INTEGER NOT NULL DEFAULT 0,
+      "status" TEXT NOT NULL DEFAULT 'pending',
+      "reviewNote" TEXT,
+      "consentAt" DATETIME NOT NULL,
+      "reviewedAt" DATETIME,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+
   console.log('[migrate] Creating Counter table if not exists...');
   db.prepare(`
     CREATE TABLE IF NOT EXISTS "Counter" (

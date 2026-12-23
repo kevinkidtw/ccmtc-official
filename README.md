@@ -171,3 +171,11 @@ sudo docker-compose logs -f competition
 * **舊網址**：`/admin-center/<token>` → `/admin-center`；`/results/admin`、`/results/admin/<token>` → `/admin-center?tab=results`；`/results/admin/<token>/edit/<id>` → `/results/admin/edit/<id>`。導向時都不再帶 token。
 * **密碼管理器**：登入框有隱藏的帳號欄（`admin`）與 `autocomplete="current-password"`，Chrome／iCloud 鑰匙圈會提示儲存。
 * **測試**：portal `tests/adminSession.test.mjs`、`tests/clientIp.test.mjs`；results `tests/adminSession.test.mjs`、`tests/redirects.test.mjs`。
+
+### 11. 種子教師 3D 列印入口（2026/12/23 草稿，尚未部署）
+
+* **公開頁**：`/print`。申請開通、第一次登入、在家投件、用 AI 做模型、遇到狀況。內容在 `src/config/printGuide.mjs` 與 `src/app/print/`。操作截圖放在 `public/print-guide/`，說明與替代文字在 `src/config/printGuide.mjs`；換圖時不要露出姓名、Email、金鑰或 IP。公開頁只寫「種子教師 LINE 群組」，不要放邀請連結或個人聯絡方式。
+* **申請**：`POST /api/print-applications` 只能寫入、沒有公開查詢。檢查同源、4 KB 上限、隱藏欄位、每 IP 每小時 10 次、全站每日 100 次。同一個 Email 只有一筆；重複申請的回應相同，不洩漏誰申請過。被退回的可以重新申請。
+* **後台**：`/admin-center#print`，可通過、退回、刪除，並複製已通過的 Email。**通過只是紀錄**，管理者仍要自己把 Email 加進 Cloudflare Access 名單；刪除申請也不會移除名單上的 Email。
+* **資料庫**：新增 `PrintApplication` 表，由 `migrate.js` 在容器啟動時建立，不影響既有資料。
+* **個資**：教師姓名與 Email 只存在資料庫。本 repo 是公開的，不要把名單寫進程式、測試或文件。

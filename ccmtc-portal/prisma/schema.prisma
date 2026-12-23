@@ -39,6 +39,21 @@ model Teacher {
   updatedAt    DateTime  @updatedAt
 }
 
+// 2026-12-23 種子教師 3D 列印申請（/print）。含個資，只在後台顯示；一個 Email 一筆。
+model PrintApplication {
+  id         String    @id @default(cuid())
+  school     String
+  name       String
+  email      String    @unique
+  wantsAi    Boolean   @default(false)
+  status     String    @default("pending") // pending | approved | rejected
+  reviewNote String?
+  consentAt  DateTime
+  reviewedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
 model CourseResource {
   id          String   @id @default(cuid())
   courseName  String
