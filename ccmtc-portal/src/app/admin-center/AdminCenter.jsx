@@ -4,6 +4,7 @@ import ResourcesAdmin from './ResourcesAdmin';
 import TeachersAdmin from './TeachersAdmin';
 import ResultsAdmin from './ResultsAdmin';
 import PrintAdmin from './PrintAdmin';
+import LoansAdmin from './LoansAdmin';
 import { SITES } from '@/config/sites.mjs';
 import { STATUS_LABEL } from '@/lib/newsFormat.mjs';
 
@@ -16,6 +17,7 @@ const TABS = [
   { key: 'resources', label: '📚 課程資源' },
   { key: 'results', label: '📸 教學成果' },
   { key: 'print', label: '🖨️ 3D 列印申請' },
+  { key: 'loans', label: '📦 教具借用' },
 ];
 const isTab = (k) => TABS.some(t => t.key === k);
 
@@ -446,6 +448,7 @@ export default function AdminCenter({ onLogout }) {
         {tab === 'resources' && <ResourcesAdmin />}
         {tab === 'results' && <ResultsAdmin />}
         {tab === 'print' && <PrintAdmin onPending={setPrintPending} />}
+        {tab === 'loans' && <LoansAdmin />}
       </div>
     </div>
   );

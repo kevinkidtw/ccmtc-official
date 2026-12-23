@@ -38,6 +38,17 @@ export default function QuickAccess({ resultsUrl, siteNews = {} }) {
       status: '限種子教師',
     },
   ];
+  if (process.env.LOAN_ENABLED === '1') {
+    hubs.push({
+      icon: '📦',
+      title: '教具與設備借用',
+      desc: '拍下教具上的財產標籤就能登記借用，到期前會寄信提醒，也能線上延長。',
+      linkLabel: '登記借用',
+      href: '/loan',
+      sameTab: true,
+      status: '限教師',
+    });
+  }
 
   // 說明站、教材站、榮譽榜都收在競賽專區，首頁不再逐站放卡片（2026-11-23）。
   // 任何站有 30 天內綁定的新消息時，「競賽專區」卡片顯示 NEW 徽章，連到最新那一則。

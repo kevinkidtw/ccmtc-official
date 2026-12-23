@@ -54,6 +54,52 @@ model PrintApplication {
   updatedAt  DateTime  @updatedAt
 }
 
+// 2026-12-23 教具與設備借用（/loan）。含個資與照片，只在後台顯示；日期一律存台灣日期 YYYY-MM-DD。
+model Loan {
+  id                 String      @id @default(cuid())
+  token              String      @unique // 信中連結的隨機代碼
+  school             String
+  name               String
+  email              String
+  dueDate            String
+  dueSetOn           String // 這個歸還日期是哪一天定下的，用來算提醒日
+  status             String      @default("active") // active | returned
+  extendCount        Int         @default(0)
+  returnConfirmedFor String? // 老師已確認會在這一天歸還
+  reminderSentFor    String? // 已為這個歸還日期寄過提醒信
+  mailPending        String? // 還沒寄成功的信：created | extended
+  mailFails          Int         @default(0)
+  lastMailAt         DateTime?
+  consentAt          DateTime
+  returnedAt         DateTime?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  items              LoanItem[]
+  photos             LoanPhoto[]
+}
+
+model LoanItem {
+  id        String  @id @default(cuid())
+  loanId    String
+  loan      Loan    @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  name      String
+  assetNo   String?
+  photoId   String
+  sortOrder Int     @default(0)
+
+  @@index([loanId])
+}
+
+// 照片放在資料庫，不放公開的 uploads；每週的資料庫備份會一起帶走。
+model LoanPhoto {
+  id     String @id @default(cuid())
+  loanId String
+  loan   Loan   @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  data   Bytes
+
+  @@index([loanId])
+}
+
 model CourseResource {
   id          String   @id @default(cuid())
   courseName  String
