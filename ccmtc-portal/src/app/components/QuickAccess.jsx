@@ -1,7 +1,8 @@
 import CardNewsBadge from './CardNewsBadge';
+import { AI_IMAGE_PORTAL } from '@/config/aiImagePortal.mjs';
 
 export default function QuickAccess({ resultsUrl, siteNews = {} }) {
-  // 首頁只放中心的三個主要入口；競賽說明站、教材站一律從「競賽專區」進入。
+  // 首頁只放中心的主要入口；競賽說明站、教材站一律從「競賽專區」進入。
   const hubs = [
     {
       icon: '🗂️',
@@ -26,6 +27,7 @@ export default function QuickAccess({ resultsUrl, siteNews = {} }) {
       href: '/resources',
       sameTab: true,
     },
+    AI_IMAGE_PORTAL,
   ];
 
   // 說明站、教材站、榮譽榜都收在競賽專區，首頁不再逐站放卡片（2026-11-23）。
@@ -45,6 +47,7 @@ export default function QuickAccess({ resultsUrl, siteNews = {} }) {
             className="access-card"
           >
             <div className="access-icon">{card.icon}</div>
+            {card.status && <span className="access-status">{card.status}</span>}
             <div className="access-title">{card.title}</div>
             <p className="access-desc">{card.desc}</p>
             <span className="access-link">
