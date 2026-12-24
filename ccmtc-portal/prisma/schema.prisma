@@ -54,6 +54,62 @@ model PrintApplication {
   updatedAt  DateTime  @updatedAt
 }
 
+// 2026-12-23 教具與設備借用（/loan）。含個資與照片，只在後台顯示；日期一律存台灣日期 YYYY-MM-DD。
+model Loan {
+  id                 String      @id @default(cuid())
+  token              String      @unique // 信中連結的隨機代碼
+  school             String
+  name               String
+  email              String? // 只有匯入的舊紀錄會沒有 Email、歸還日期、同意時間
+  dueDate            String?
+  dueSetOn           String? // 這個歸還日期是哪一天定下的，用來算提醒日
+  status             String      @default("active") // active | returned
+  extendCount        Int         @default(0)
+  returnConfirmedFor String? // 老師已確認會在這一天歸還
+  reminderSentFor    String? // 已為這個歸還日期寄過提醒信
+  mailPending        String? // 還沒寄成功的信：created | extended
+  mailFails          Int         @default(0)
+  lastMailAt         DateTime?
+  consentAt          DateTime?
+  imported           Boolean     @default(false) // 系統上線前的紀錄（scripts/import-loans.cjs）
+  borrowedOn         String? // 舊紀錄的借用日期
+  note               String? // 舊紀錄的備註，只有管理者看得到
+  returnedAt         DateTime?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  items              LoanItem[]
+  photos             LoanPhoto[]
+}
+
+model LoanItem {
+  id        String  @id @default(cuid())
+  loanId    String
+  loan      Loan    @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  name      String
+  assetNo   String?
+  noTag     Boolean @default(false) // 沒有財產標籤（工具、耗材），名稱由老師自己輸入
+  photoId   String? // 舊紀錄沒有照片
+  sortOrder Int     @default(0)
+
+  @@index([loanId])
+}
+
+// 照片放在資料庫，不放公開的 uploads；每週的資料庫備份會一起帶走。
+model LoanPhoto {
+  id     String @id @default(cuid())
+  loanId String
+  loan   Loan   @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  data   Bytes
+
+  @@index([loanId])
+}
+
+// 照片自動辨識每天用了幾次（台灣日期），用來控制費用。
+model LoanAiUsage {
+  day   String @id
+  count Int    @default(0)
+}
+
 model CourseResource {
   id          String   @id @default(cuid())
   courseName  String

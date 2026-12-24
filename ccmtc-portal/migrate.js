@@ -82,6 +82,54 @@ try {
     )
   `).run();
 
+  // 2026-12-23 教具與設備借用（/loan）
+  console.log('[migrate] Creating Loan tables if not exists...');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS "Loan" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "token" TEXT NOT NULL UNIQUE,
+      "school" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "email" TEXT,
+      "dueDate" TEXT,
+      "dueSetOn" TEXT,
+      "status" TEXT NOT NULL DEFAULT 'active',
+      "extendCount" INTEGER NOT NULL DEFAULT 0,
+      "returnConfirmedFor" TEXT,
+      "reminderSentFor" TEXT,
+      "mailPending" TEXT,
+      "mailFails" INTEGER NOT NULL DEFAULT 0,
+      "lastMailAt" DATETIME,
+      "consentAt" DATETIME,
+      "imported" BOOLEAN NOT NULL DEFAULT false,
+      "borrowedOn" TEXT,
+      "note" TEXT,
+      "returnedAt" DATETIME,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS "LoanItem" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "loanId" TEXT NOT NULL REFERENCES "Loan" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+      "name" TEXT NOT NULL,
+      "assetNo" TEXT,
+      "noTag" BOOLEAN NOT NULL DEFAULT false,
+      "photoId" TEXT,
+      "sortOrder" INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS "LoanItem_loanId_idx" ON "LoanItem" ("loanId");
+    CREATE TABLE IF NOT EXISTS "LoanPhoto" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "loanId" TEXT NOT NULL REFERENCES "Loan" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+      "data" BLOB NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS "LoanPhoto_loanId_idx" ON "LoanPhoto" ("loanId");
+    CREATE TABLE IF NOT EXISTS "LoanAiUsage" (
+      "day" TEXT NOT NULL PRIMARY KEY,
+      "count" INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+
   console.log('[migrate] Creating Counter table if not exists...');
   db.prepare(`
     CREATE TABLE IF NOT EXISTS "Counter" (
