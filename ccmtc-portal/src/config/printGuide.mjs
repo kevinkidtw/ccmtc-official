@@ -11,11 +11,11 @@ export const PRINT_SITE = 'https://print.ccmtc.tw';
 export const WORK_HOURS = '週一至週五 08:00–17:00，國定假日除外';
 
 export const MACHINES = [
-  { model: 'A2L', names: ['車中A2L_01', '車中A2L_02'], size: [330, 320, 325] },
+  { model: 'A2L', names: ['車中A2L_01', '車中A2L_02', '車中A2L_03'], size: [330, 320, 325] },
   { model: 'A1', names: ['車中A1_02'], size: [256, 256, 256] },
 ];
 
-/** 三台都放得下的範圍：每個方向取最小值。 */
+/** 每一台都放得下的範圍：每個方向取最小值。 */
 export const COMMON_SIZE = [0, 1, 2].map(i => Math.min(...MACHINES.map(m => m.size[i])));
 
 const mm = s => s.join(' × ');

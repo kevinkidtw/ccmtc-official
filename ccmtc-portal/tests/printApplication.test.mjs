@@ -65,3 +65,11 @@ test('教學頁：登入會自動跳轉，公用電腦有完整登出連結', ()
   for (const text of ['請先不要按，等約 3–5 秒會自動跳轉進去', '用公用電腦時，記得完整登出', '<a href="https://print.ccmtc.tw/cdn-cgi/access/logout" target="_blank"']) assert.ok(page.includes(text), text);
   assert.ok(!page.includes('如果又看到登入畫面'));
 });
+
+test('教學頁機台清單：三台 A2L 與一台 A1，共同列印範圍不變', () => {
+  assert.deepEqual(MACHINES.map(m => [m.model, m.names]), [
+    ['A2L', ['車中A2L_01', '車中A2L_02', '車中A2L_03']],
+    ['A1', ['車中A1_02']],
+  ]);
+  assert.deepEqual(COMMON_SIZE, [256, 256, 256]);
+});
