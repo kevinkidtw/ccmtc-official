@@ -4,6 +4,8 @@ import { normalizeEmail, isEmail } from './printApplication.mjs';
 export const LOAN_STATUS = { active: '借用中', returned: '已歸還' };
 export const MAX_ITEMS = 20;
 export const MAX_PHOTOS = 8;
+export const MAX_NAME = 80;
+export const MAX_CONTENTS = 200; // 沒有標籤時由老師輸入的內容物
 export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 export const MAX_DAYS = 366; // 一次最多借到一年後，到期前可再延長
 
@@ -57,8 +59,10 @@ export function validateLoan(body, photoCount, today) {
   if (body.items.length > MAX_ITEMS) return { error: `一次最多登記 ${MAX_ITEMS} 項` };
   const items = [];
   for (const i of body.items) {
-    const item = { name: cleanText(i?.name), assetNo: cleanText(i?.assetNo), photo: i?.photo };
-    if (!item.name || item.name.length > 80) return { error: '每一項都要填寫教具名稱（80 字內）' };
+    const noTag = i?.noTag === true;
+    const item = { name: cleanText(i?.name), assetNo: noTag ? '' : cleanText(i?.assetNo), noTag, photo: i?.photo };
+    if (noTag && (!item.name || item.name.length > MAX_CONTENTS)) return { error: `沒有標籤的照片要填寫內容物（${MAX_CONTENTS} 字內）` };
+    if (!noTag && (!item.name || item.name.length > MAX_NAME)) return { error: `每一項都要填寫教具名稱（${MAX_NAME} 字內）` };
     if (item.assetNo.length > 60) return { error: '財產編號過長，請再檢查一次' };
     if (!Number.isInteger(item.photo) || item.photo < 0 || item.photo >= photoCount) return { error: '教具與照片對不上，請重新整理後再試' };
     items.push(item);

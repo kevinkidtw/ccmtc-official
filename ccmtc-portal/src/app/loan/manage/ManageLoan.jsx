@@ -48,7 +48,7 @@ export default function ManageLoan() {
           <tbody>
             <tr><th>歸還日期</th><td><b>{showDate(loan.dueDate)}</b><br />
               {!active ? '已歸還' : left < 0 ? <span className="ln-warn">已超過 {-left} 天</span> : left === 0 ? '今天到期' : `還有 ${left} 天`}</td></tr>
-            <tr><th>借用項目</th><td><ul>{loan.items.map((i, n) => <li key={n}><b>{i.name}</b>{i.assetNo && <><br />財產編號 {i.assetNo}</>}</li>)}</ul></td></tr>
+            <tr><th>借用項目</th><td><ul>{loan.items.map((i, n) => <li key={n}><b>{i.name}</b>{i.assetNo && <><br />財產編號 {i.assetNo}</>}{i.noTag && <><br />無財產標籤</>}</li>)}</ul></td></tr>
             <tr><th>借用人</th><td>{loan.school}　{loan.name}</td></tr>
           </tbody>
         </table>

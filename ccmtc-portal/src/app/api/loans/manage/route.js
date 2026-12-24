@@ -7,7 +7,7 @@ import { dueDateError, taipeiDate } from '@/lib/loan.mjs';
 const view = l => ({
   school: l.school, name: l.name, dueDate: l.dueDate, status: l.status,
   confirmed: l.returnConfirmedFor === l.dueDate,
-  items: l.items.map(i => ({ name: i.name, assetNo: i.assetNo })),
+  items: l.items.map(i => ({ name: i.name, assetNo: i.assetNo, noTag: i.noTag })),
 });
 
 /**

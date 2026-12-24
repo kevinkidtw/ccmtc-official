@@ -110,6 +110,7 @@ try {
       "loanId" TEXT NOT NULL REFERENCES "Loan" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
       "name" TEXT NOT NULL,
       "assetNo" TEXT,
+      "noTag" BOOLEAN NOT NULL DEFAULT false,
       "photoId" TEXT NOT NULL,
       "sortOrder" INTEGER NOT NULL DEFAULT 0
     );

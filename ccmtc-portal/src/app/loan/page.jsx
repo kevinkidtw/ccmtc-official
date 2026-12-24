@@ -23,7 +23,7 @@ export default function LoanPage() {
       <main className="pg ln">
         <header className="pg-hero">
           <h1>教具與設備借用</h1>
-          <p className="pg-lead">拍下要借的教具，填好學校、姓名和歸還日期就完成登記。確認信會寄到你的信箱。</p>
+          <p className="pg-lead">拍下要借的教具或工具，填好學校、姓名和歸還日期就完成登記。確認信會寄到你的信箱。</p>
         </header>
         <LoanForm minDate={addDays(today, 1)} maxDate={addDays(today, MAX_DAYS)} />
       </main>

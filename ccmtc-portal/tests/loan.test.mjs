@@ -17,7 +17,18 @@ test('台灣日期：UTC 16:00 之後算隔天', () => {
 
 test('借用：正常資料只留下需要的欄位', () => {
   const { data } = validateLoan({ ...ok, status: 'returned', token: 'x' }, 1, today);
-  assert.deepEqual(data, { school: '範例國小', name: '王小明', email: 't@example.com', dueDate: '2027-03-01', items: [{ name: '雷射切割機', assetNo: '314-01', photo: 0 }] });
+  assert.deepEqual(data, { school: '範例國小', name: '王小明', email: 't@example.com', dueDate: '2027-03-01', items: [{ name: '雷射切割機', assetNo: '314-01', noTag: false, photo: 0 }] });
+});
+
+test('借用：沒有財產標籤時必填內容物，不留編號，信中會標示', () => {
+  const item = { name: '十字起子 5 支、電鑽 1 台', assetNo: '亂填', noTag: true, photo: 0 };
+  const { data } = validateLoan({ ...ok, items: [item] }, 1, today);
+  assert.deepEqual(data.items, [{ ...item, assetNo: '' }]);
+  assert.ok(buildMail('created', { ...data, token: 'abc' }, 'https://ccmtc.tw').text.includes('電鑽 1 台（無財產標籤）'));
+  assert.ok(validateLoan({ ...ok, items: [{ ...item, name: '工'.repeat(200) }] }, 1, today).data);
+  assert.ok(validateLoan({ ...ok, items: [{ ...item, name: '工'.repeat(201) }] }, 1, today).error);
+  assert.ok(validateLoan({ ...ok, items: [{ ...item, name: ' ' }] }, 1, today).error);
+  assert.ok(validateLoan({ ...ok, items: [{ ...item, noTag: false, name: '工'.repeat(81) }] }, 1, today).error);
 });
 
 test('借用：缺欄位、照片對不上、未同意都退回', () => {

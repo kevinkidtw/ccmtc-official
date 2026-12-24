@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { MAX_ITEMS, MAX_PHOTOS, showDate, validateLoan, taipeiDate } from '@/lib/loan.mjs';
+import { MAX_CONTENTS, MAX_ITEMS, MAX_NAME, MAX_PHOTOS, showDate, validateLoan, taipeiDate } from '@/lib/loan.mjs';
 
 const EMPTY = { school: '', name: '', email: '', dueDate: '', consent: false };
 const NOTE = {
@@ -28,7 +28,7 @@ const errorOf = async res => (await res.json().catch(() => ({}))).error || '連�
 
 export default function LoanForm({ minDate, maxDate }) {
   const [form, setForm] = useState(EMPTY);
-  const [shots, setShots] = useState([]); // [{ id, blob, url, state, items: [{ id, name, assetNo }] }]
+  const [shots, setShots] = useState([]); // [{ id, blob, url, state, noTag, items: [{ id, name, assetNo }] }]；noTag 時只有一項，由老師輸入內容物
   const [step, setStep] = useState('edit'); // edit → review → done
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -53,15 +53,24 @@ export default function LoanForm({ minDate, maxDate }) {
     body.append('photo', shot.blob, 'photo.jpg');
     try {
       const res = await fetch('/api/loans/recognize', { method: 'POST', body });
-      if (!res.ok) { const note = await errorOf(res); patch(shot.id, () => ({ state: 'fail', note })); return; }
+      if (!res.ok) { const note = await errorOf(res); patch(shot.id, s => (s.noTag ? {} : { state: 'fail', note })); return; }
       const { items } = await res.json();
       // 辨識期間老師已經自己填了，就不要蓋掉
-      patch(shot.id, s => (s.items.some(i => i.name || i.assetNo) ? { state: '' }
+      patch(shot.id, s => (s.noTag || s.items.some(i => i.name || i.assetNo) ? { state: '' }
         : { state: items.length ? 'ok' : 'none', items: items.length ? items.map(newItem) : s.items }));
-    } catch { patch(shot.id, () => ({ state: 'fail' })); }
+    } catch { patch(shot.id, s => (s.noTag ? {} : { state: 'fail' })); }
   };
 
-  const addPhotos = async e => {
+  // 改成沒有標籤：已填的名稱留下來當內容物，不再等辨識
+  const markNoTag = shot => patch(shot.id, s => ({
+    noTag: true, state: '', note: '', items: [newItem({ name: s.items.map(i => i.name).filter(Boolean).join('、') })],
+  }));
+  const markTagged = shot => {
+    patch(shot.id, () => ({ noTag: false, state: 'busy', note: '', items: [newItem()] }));
+    recognize(shot);
+  };
+
+  const addPhotos = noTag => async e => {
     const files = [...e.target.files];
     e.target.value = '';
     setError('');
@@ -70,9 +79,9 @@ export default function LoanForm({ minDate, maxDate }) {
     for (const file of files.slice(0, room)) {
       try {
         const blob = await shrink(file);
-        const shot = { id: nextId.current++, blob, url: URL.createObjectURL(blob), state: 'busy', items: [newItem()] };
+        const shot = { id: nextId.current++, blob, url: URL.createObjectURL(blob), state: noTag ? '' : 'busy', noTag, items: [newItem()] };
         setShots(list => [...list, shot]);
-        recognize(shot);
+        if (!noTag) recognize(shot);
       } catch { setError(`「${file.name}」無法讀取，請改用相機直接拍攝`); }
     }
   };
@@ -80,7 +89,7 @@ export default function LoanForm({ minDate, maxDate }) {
 
   const payload = () => ({
     ...form,
-    items: shots.flatMap((s, photo) => s.items.map(i => ({ name: i.name, assetNo: i.assetNo, photo }))),
+    items: shots.flatMap((s, photo) => s.items.map(i => ({ name: s.noTag ? i.name.trim().replace(/\s*\n\s*/g, '、') : i.name, assetNo: i.assetNo, noTag: s.noTag, photo }))),
   });
 
   const review = e => {
@@ -128,8 +137,8 @@ export default function LoanForm({ minDate, maxDate }) {
           <h2 ref={topRef} tabIndex={-1}>請確認借用內容</h2>
           <table className="ln-sum">
             <tbody>
-              <tr><th>借用項目</th><td><ul>{shots.flatMap(s => s.items).map(i => (
-                <li key={i.id}><b>{i.name}</b><br />{i.assetNo ? `財產編號 ${i.assetNo}` : <span className="ln-warn">沒有填財產編號</span>}</li>
+              <tr><th>借用項目</th><td><ul>{payload().items.map((i, n) => (
+                <li key={n}><b>{i.name}</b><br />{i.noTag ? '無財產標籤' : i.assetNo ? `財產編號 ${i.assetNo}` : <span className="ln-warn">沒有填財產編號</span>}</li>
               ))}</ul></td></tr>
               <tr><th>學校</th><td>{form.school}</td></tr>
               <tr><th>教師姓名</th><td>{form.name}</td></tr>
@@ -153,25 +162,33 @@ export default function LoanForm({ minDate, maxDate }) {
     <form onSubmit={review}>
       <section>
         <h2 ref={topRef} tabIndex={-1}><span className="ln-n">1</span>拍教具</h2>
-        <p className="pg-lead">每件教具拍一張，要拍到<b>中心的財產標籤</b>，字要看得清楚。</p>
+        <p className="pg-lead">有財產標籤的，每件拍一張，<b>標籤的字要看得清楚</b>，系統會自動填入。工具這類沒有標籤的，拍照後自己輸入內容物。</p>
         <div className="ln-shots">
           {shots.map((s, n) => (
             <div className="ln-shot" key={s.id}>
               <img src={s.url} alt={`第 ${n + 1} 張教具照片`} />
               <div>
                 <p className={`ln-note${s.state === 'none' || s.state === 'fail' ? ' ln-warn' : ''}`} role="status">{s.note || NOTE[s.state]}</p>
-                {s.items.map(i => {
+                {s.noTag ? (
+                  <label className="ln-contents">內容物（請寫名稱和數量）
+                    <textarea required rows={3} maxLength={MAX_CONTENTS} value={s.items[0].name} placeholder="例如：十字起子 5 支、電鑽 1 台"
+                      onChange={e => patch(s.id, x => ({ items: [{ ...x.items[0], name: e.target.value }] }))} />
+                  </label>
+                ) : s.items.map(i => {
                   const edit = key => e => patch(s.id, x => ({ items: x.items.map(y => (y.id === i.id ? { ...y, [key]: e.target.value } : y)) }));
                   return (
                     <div className="ln-item" key={i.id}>
-                      <label>教具名稱<input type="text" required maxLength={80} value={i.name} onChange={edit('name')} /></label>
-                      <label>財產編號<input type="text" maxLength={60} value={i.assetNo} onChange={edit('assetNo')} placeholder="沒有標籤可留空" /></label>
+                      <label>教具名稱<input type="text" required maxLength={MAX_NAME} value={i.name} onChange={edit('name')} /></label>
+                      <label>財產編號<input type="text" maxLength={60} value={i.assetNo} onChange={edit('assetNo')} placeholder="看不清楚可留空" /></label>
                       {s.items.length > 1 && <button type="button" className="ln-btn" aria-label={`移除 ${i.name || '這一項'}`} onClick={() => patch(s.id, x => ({ items: x.items.filter(y => y.id !== i.id) }))}>移除</button>}
                     </div>
                   );
                 })}
                 <div className="ln-row">
-                  {total < MAX_ITEMS && <button type="button" className="ln-btn" onClick={() => patch(s.id, x => ({ items: [...x.items, newItem()] }))}>這張還有別的教具</button>}
+                  {!s.noTag && total < MAX_ITEMS && <button type="button" className="ln-btn" onClick={() => patch(s.id, x => ({ items: [...x.items, newItem()] }))}>這張還有別的教具</button>}
+                  {s.noTag
+                    ? <button type="button" className="ln-btn" onClick={() => markTagged(s)}>這張有標籤，改用自動辨識</button>
+                    : <button type="button" className="ln-btn" onClick={() => markNoTag(s)}>這張沒有標籤</button>}
                   <button type="button" className="ln-btn" onClick={() => removeShot(s)}>刪除照片</button>
                 </div>
               </div>
@@ -179,10 +196,16 @@ export default function LoanForm({ minDate, maxDate }) {
           ))}
         </div>
         {shots.length < MAX_PHOTOS && (
-          <label className="ln-add">
-            📷 {shots.length ? '再加一張照片' : '拍照或選擇照片'}
-            <input type="file" accept="image/*" multiple onChange={addPhotos} />
-          </label>
+          <div className="ln-adds">
+            <label className="ln-add">
+              📷 有財產標籤<small>拍照後自動填入</small>
+              <input type="file" accept="image/*" multiple onChange={addPhotos(false)} />
+            </label>
+            <label className="ln-add">
+              🧰 沒有財產標籤<small>拍照後自己輸入內容物</small>
+              <input type="file" accept="image/*" multiple onChange={addPhotos(true)} />
+            </label>
+          </div>
         )}
       </section>
 

@@ -16,7 +16,7 @@ export function buildMail(kind, loan, origin) {
   const { subject, lead, action } = COPY[kind](loan);
   const url = manageUrl(origin, loan.token);
   const hello = `${loan.name.replace(/\s*老師$/, '')} 老師，你好：`; // 有人會把「老師」一起填進姓名
-  const lines = loan.items.map(i => `${i.name}${i.assetNo ? `（財產編號 ${i.assetNo}）` : ''}`);
+  const lines = loan.items.map(i => `${i.name}${i.assetNo ? `（財產編號 ${i.assetNo}）` : i.noTag ? '（無財產標籤）' : ''}`);
   const foot = '這個連結只屬於這一筆借用，請不要轉寄給別人。如果你沒有登記借用，請直接回覆這封信告訴我們。';
   const text = [
     hello, '', lead, '', `學校：${loan.school}`, `歸還日期：${showDate(loan.dueDate)}`,

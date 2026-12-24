@@ -91,7 +91,7 @@ export default function LoansAdmin() {
                 <ul style={{ paddingLeft: '1.2rem', margin: '4px 0' }}>
                   {l.items.map(i => (
                     <li key={i.id}>
-                      {i.name}　{i.assetNo || <span style={{ color: '#8a4b00' }}>沒有填編號</span>}　
+                      {i.name}　{i.assetNo || (i.noTag ? <span style={tag('#f1f5f9', '#475569')}>無財產標籤</span> : <span style={{ color: '#8a4b00' }}>沒有填編號</span>)}　
                       <a href={`/api/admin/loan-photos/${i.photoId}`} target="_blank" rel="noreferrer">看照片</a>
                       {active && dup.has(assetKey(i.assetNo)) && <b style={{ color: '#991b1b' }}>　這個編號有另一筆借用中</b>}
                     </li>

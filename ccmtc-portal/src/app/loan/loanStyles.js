@@ -17,7 +17,11 @@ export const loanCss = `${printCss}
 .ln-warn{color:#8a4b00;font-weight:700}
 .pg .ln-btn{min-height:46px;padding:.5rem 1rem;border:1.5px solid #94a3b8;border-radius:10px;background:#fff;color:var(--text-main);font:inherit;font-weight:700;cursor:pointer}
 .ln-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
-.ln-add{display:flex;align-items:center;justify-content:center;min-height:88px;border:2px dashed #94a3b8;border-radius:16px;background:#fff;font-weight:800;cursor:pointer;text-align:center;padding:1rem}
+.ln-adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.ln-add small{display:block;font-weight:400;color:#526075;font-size:.88rem}
+.ln-contents{display:block;font-size:.88rem;font-weight:800;margin-bottom:.8rem}
+.ln-contents textarea{display:block;width:100%;font:inherit;font-size:1rem;font-weight:400;padding:.6rem .75rem;border:1.5px solid #94a3b8;border-radius:10px;background:#fff;margin-top:.25rem;resize:vertical}
+.ln-add{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:88px;border:2px dashed #94a3b8;border-radius:16px;background:#fff;font-weight:800;cursor:pointer;text-align:center;padding:1rem}
 .ln-add:focus-within{outline:3px solid #1e40af;outline-offset:2px}
 .ln-add input{position:absolute;opacity:0;width:1px;height:1px}
 .ln-sum{width:100%;border-collapse:collapse}

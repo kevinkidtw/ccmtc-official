@@ -37,7 +37,7 @@ export async function POST(req) {
       const ids = [];
       for (const buf of photos) ids.push((await tx.loanPhoto.create({ data: { loanId: id, data: buf }, select: { id: true } })).id);
       await tx.loanItem.createMany({
-        data: items.map((i, n) => ({ loanId: id, name: i.name, assetNo: i.assetNo || null, photoId: ids[i.photo], sortOrder: n })),
+        data: items.map((i, n) => ({ loanId: id, name: i.name, assetNo: i.assetNo || null, noTag: i.noTag, photoId: ids[i.photo], sortOrder: n })),
       });
       return tx.loan.findUnique({ where: { id }, include: withItems });
     }, { timeout: 20000 });

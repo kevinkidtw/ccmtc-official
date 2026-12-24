@@ -84,6 +84,7 @@ model LoanItem {
   loan      Loan    @relation(fields: [loanId], references: [id], onDelete: Cascade)
   name      String
   assetNo   String?
+  noTag     Boolean @default(false) // 沒有財產標籤（工具、耗材），名稱由老師自己輸入
   photoId   String
   sortOrder Int     @default(0)
 
