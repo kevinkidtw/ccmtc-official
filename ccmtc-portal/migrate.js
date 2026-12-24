@@ -90,9 +90,9 @@ try {
       "token" TEXT NOT NULL UNIQUE,
       "school" TEXT NOT NULL,
       "name" TEXT NOT NULL,
-      "email" TEXT NOT NULL,
-      "dueDate" TEXT NOT NULL,
-      "dueSetOn" TEXT NOT NULL,
+      "email" TEXT,
+      "dueDate" TEXT,
+      "dueSetOn" TEXT,
       "status" TEXT NOT NULL DEFAULT 'active',
       "extendCount" INTEGER NOT NULL DEFAULT 0,
       "returnConfirmedFor" TEXT,
@@ -100,7 +100,10 @@ try {
       "mailPending" TEXT,
       "mailFails" INTEGER NOT NULL DEFAULT 0,
       "lastMailAt" DATETIME,
-      "consentAt" DATETIME NOT NULL,
+      "consentAt" DATETIME,
+      "imported" BOOLEAN NOT NULL DEFAULT false,
+      "borrowedOn" TEXT,
+      "note" TEXT,
       "returnedAt" DATETIME,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -111,7 +114,7 @@ try {
       "name" TEXT NOT NULL,
       "assetNo" TEXT,
       "noTag" BOOLEAN NOT NULL DEFAULT false,
-      "photoId" TEXT NOT NULL,
+      "photoId" TEXT,
       "sortOrder" INTEGER NOT NULL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS "LoanItem_loanId_idx" ON "LoanItem" ("loanId");

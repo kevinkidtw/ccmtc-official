@@ -12,6 +12,21 @@ const COPY = {
   reminder: l => ({ subject: `歸還提醒：${l.dueDate} 到期`, lead: '你借用的教具快到期了。請確認能不能如期歸還，或是要繼續借用。', action: '確認歸還日期或延長' }),
 };
 
+/** 老師查詢自己的借用：只寄到登記時的 Email。 */
+export function buildLookupMail(origin, token, days) {
+  const url = `${origin}/loan/mine#${token}`;
+  const lead = '你剛才在借用系統查詢自己的借用。請用下面的連結查看，也可以在裡面延長歸還日期。';
+  const foot = `連結 ${days} 天內有效，過期再查一次就好。請不要轉寄給別人。如果不是你查詢的，可以忽略這封信。`;
+  return {
+    subject: '【車城科技中心】查詢我的借用',
+    text: ['老師，你好：', '', lead, '', url, '', foot, '', '車城自造教育及科技中心'].join('\n'),
+    html: `<div style="font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;max-width:560px;margin:0 auto;color:#1a1a2e;line-height:1.8;font-size:16px">
+<p>老師，你好：</p><p>${esc(lead)}</p>
+<p style="margin:24px 0"><a href="${esc(url)}" style="background:#f5b301;color:#1a1a2e;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:10px;display:inline-block">查看我的借用</a></p>
+<p style="font-size:14px;color:#526075">${esc(foot)}</p><p>車城自造教育及科技中心</p></div>`,
+  };
+}
+
 export function buildMail(kind, loan, origin) {
   const { subject, lead, action } = COPY[kind](loan);
   const url = manageUrl(origin, loan.token);

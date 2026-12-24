@@ -88,7 +88,7 @@ export function reminderDate(setOn, dueDate) {
 
 /** 今天是否該寄提醒信。同一個歸還日期只寄一次；當天沒寄成的，之後補寄到歸還日為止。 */
 export function needsReminder(loan, today) {
-  if (loan.status !== 'active' || loan.reminderSentFor === loan.dueDate) return false;
+  if (loan.status !== 'active' || !loan.dueDate || loan.reminderSentFor === loan.dueDate) return false;
   const on = reminderDate(loan.dueSetOn, loan.dueDate);
   return Boolean(on) && today >= on && today <= loan.dueDate;
 }

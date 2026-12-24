@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { getBaseOrigin } from '@/lib/siteAuth';
 import { createLoginLimiter, isSameOrigin } from '@/lib/teacherAuth.mjs';
 import { json, clientIp } from '@/lib/teacherSession';
-import { buildMail } from '@/lib/loanMail.mjs';
+import { buildMail, buildLookupMail } from '@/lib/loanMail.mjs';
+import { signLookup, LOOKUP_DAYS } from '@/lib/loanLookup.mjs';
 import { needsReminder, taipeiDate, taipeiHour } from '@/lib/loan.mjs';
 
 /** 借用系統伺服器端共用。LOAN_ENABLED 不是 1 時，頁面與 API 都回 404。 */
@@ -18,6 +19,8 @@ const limits = globalThis.__loanLimits || (globalThis.__loanLimits = {
   recognize: createLoginLimiter({ max: 40, windowMs: HOUR }),           // 每 IP；同校共用 IP，放寬；全站用量上限見 loanVision.js
   create: createLoginLimiter({ max: 10, windowMs: HOUR }),              // 每 IP；另見 createLimited
   manage: createLoginLimiter({ max: 120, windowMs: HOUR }),
+  lookup: createLoginLimiter({ max: 20, windowMs: HOUR }),              // 每 IP 索取查詢連結
+  lookupEmail: createLoginLimiter({ max: 3, windowMs: HOUR }),          // 每個 Email，避免信箱被灌爆
   extend: createLoginLimiter({ max: 5, windowMs: 24 * HOUR }),          // 每筆借用
 });
 
@@ -41,8 +44,8 @@ export function guard(req) {
  * 全站與同一個 Email 在 24 小時內各有上限，避免有人拿來對別人大量寄信。
  */
 export async function createLimited(email) {
-  const createdAt = { gte: new Date(Date.now() - 24 * HOUR) };
-  const [all, mine] = await Promise.all([prisma.loan.count({ where: { createdAt } }), prisma.loan.count({ where: { createdAt, email } })]);
+  const recent = { imported: false, createdAt: { gte: new Date(Date.now() - 24 * HOUR) } };
+  const [all, mine] = await Promise.all([prisma.loan.count({ where: recent }), prisma.loan.count({ where: { ...recent, email } })]);
   return all >= MAX_DAILY_LOANS || mine >= MAX_DAILY_PER_EMAIL ? json({ error: BUSY }, 429) : null;
 }
 
@@ -60,13 +63,26 @@ function transport() {
   });
 }
 
+const from = () => process.env.SMTP_FROM || process.env.SMTP_USER;
+
+/** 寄查詢連結。失敗只記代碼，老師再查一次即可，不另外補寄。 */
+export async function sendLookupMail(email, origin) {
+  try {
+    const t = transport();
+    if (!t) throw Object.assign(new Error('SMTP 未設定'), { code: 'NO_SMTP' });
+    await t.sendMail({ from: from(), to: email, ...buildLookupMail(origin, signLookup(email, process.env.ADMIN_TOKEN), LOOKUP_DAYS) });
+  } catch (e) {
+    console.error('[loan] 查詢連結寄送失敗', e?.code || e?.name);
+  }
+}
+
 /** 寄信並記錄結果；失敗只記錯誤代碼（不記收件人），由每小時的排程補寄。 */
 export async function sendLoanMail(kind, loan, origin) {
   let ok = false;
   try {
     const t = transport();
     if (!t) throw Object.assign(new Error('SMTP 未設定'), { code: 'NO_SMTP' });
-    await t.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to: loan.email, ...buildMail(kind, loan, origin) });
+    await t.sendMail({ from: from(), to: loan.email, ...buildMail(kind, loan, origin) });
     ok = true;
   } catch (e) {
     console.error('[loan] 寄信失敗', kind, loan.id, e?.code || e?.name);
@@ -82,7 +98,7 @@ export async function sendLoanMail(kind, loan, origin) {
 /** 補寄失敗的確認信，並寄出今天該寄的提醒信。 */
 export async function runMailJobs(origin, now = Date.now()) {
   const today = taipeiDate(now);
-  const loans = await prisma.loan.findMany({ where: { status: 'active', mailFails: { lt: MAX_MAIL_FAILS } }, include: withItems });
+  const loans = await prisma.loan.findMany({ where: { status: 'active', email: { not: null }, dueDate: { not: null }, mailFails: { lt: MAX_MAIL_FAILS } }, include: withItems });
   for (const loan of loans) {
     if (needsReminder(loan, today)) await sendLoanMail('reminder', loan, origin);
     else if (loan.mailPending) await sendLoanMail(loan.mailPending, loan, origin);

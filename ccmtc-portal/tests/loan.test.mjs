@@ -4,6 +4,7 @@ import {
   validateLoan, dueDateError, reminderDate, needsReminder, taipeiDate, isDate, isJpeg, duplicateAssets, assetKey, MAX_ITEMS,
 } from '../src/lib/loan.mjs';
 import { buildMail, manageUrl } from '../src/lib/loanMail.mjs';
+import { signLookup, readLookup, LOOKUP_DAYS } from '../src/lib/loanLookup.mjs';
 
 const today = '2026-12-23';
 const ok = { school: '範例國小', name: '王小明', email: 'T@Example.com', dueDate: '2027-03-01', consent: true, items: [{ name: '雷射切割機', assetNo: '314-01', photo: 0 }] };
@@ -91,4 +92,19 @@ test('照片只收 JPEG；重複借出的編號會標示', () => {
   assert.equal(isJpeg(null), false);
   const loan = (assetNo, status = 'active') => ({ status, items: [{ assetNo }] });
   assert.deepEqual([...duplicateAssets([loan('314-01'), loan('３１４ 01'), loan('9'), loan('9', 'returned'), loan(null), loan(null)])], [assetKey('314-01')]);
+});
+
+test('查詢連結：只認自己的簽章與期限，改內容或換金鑰都無效', () => {
+  const t0 = Date.parse('2026-12-24T00:00:00Z');
+  const token = signLookup('a@example.com', 'k1', t0);
+  assert.equal(readLookup(token, 'k1', t0), 'a@example.com');
+  assert.equal(readLookup(token, 'k1', t0 + LOOKUP_DAYS * 86400000), null);
+  assert.equal(readLookup(token, 'k2', t0), null);
+  assert.equal(readLookup(token, '', t0), null);
+  const forged = Buffer.from(JSON.stringify({ e: 'b@example.com', x: t0 * 2 })).toString('base64url');
+  for (const bad of [`${forged}.${token.split('.')[1]}`, `${token}.x`, forged, '', null, 'a.b']) assert.equal(readLookup(bad, 'k1', t0), null);
+});
+
+test('舊紀錄沒有歸還日期時不寄提醒', () => {
+  assert.equal(needsReminder({ status: 'active', dueDate: null, dueSetOn: null, reminderSentFor: null }, today), false);
 });

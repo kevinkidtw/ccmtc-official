@@ -6,7 +6,7 @@ import { dueDateError, taipeiDate } from '@/lib/loan.mjs';
 
 const view = l => ({
   school: l.school, name: l.name, dueDate: l.dueDate, status: l.status,
-  confirmed: l.returnConfirmedFor === l.dueDate,
+  confirmed: Boolean(l.dueDate) && l.returnConfirmedFor === l.dueDate,
   items: l.items.map(i => ({ name: i.name, assetNo: i.assetNo, noTag: i.noTag })),
 });
 
@@ -26,7 +26,7 @@ export async function POST(req) {
   if (body.action === 'view') return json(view(loan));
   if (loan.status !== 'active') return json({ error: '這筆借用已經歸還，不能再修改' }, 409);
 
-  if (body.action === 'confirm') {
+  if (body.action === 'confirm' && loan.dueDate) {
     return json(view(await prisma.loan.update({ where: { id: loan.id }, data: { returnConfirmedFor: loan.dueDate }, include: withItems })));
   }
   if (body.action === 'extend') {

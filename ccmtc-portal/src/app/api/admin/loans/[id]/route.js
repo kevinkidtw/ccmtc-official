@@ -3,8 +3,9 @@ import { getBaseOrigin } from '@/lib/siteAuth';
 import { isAdminToken, json } from '@/lib/teacherSession';
 import { sendLoanMail, withItems } from '@/lib/loanServer';
 import { dueDateError, taipeiDate } from '@/lib/loan.mjs';
+import { normalizeEmail, isEmail } from '@/lib/printApplication.mjs';
 
-/** 管理者：標記歸還、改回借用中、修改期限（會寄信通知老師）、重寄確認信。 */
+/** 管理者：標記歸還、改回借用中、修改期限（有 Email 時會寄信通知老師）、補上或更正 Email、重寄確認信。 */
 export async function PUT(req, { params }) {
   if (!isAdminToken(req)) return json({ error: 'Unauthorized' }, 401);
   const { id } = await params;
@@ -20,10 +21,18 @@ export async function PUT(req, { params }) {
     const today = taipeiDate();
     const error = dueDateError(body.dueDate, today);
     if (error) return json({ error }, 400);
-    const updated = await save({ dueDate: body.dueDate, dueSetOn: today, returnConfirmedFor: null, mailPending: 'extended', mailFails: 0 });
+    const updated = await save({ dueDate: body.dueDate, dueSetOn: today, returnConfirmedFor: null, mailPending: loan.email ? 'extended' : null, mailFails: 0 });
+    if (!loan.email) return json({ ok: true, noEmail: true });
     return json({ ok: true, mailed: await sendLoanMail('extended', updated, getBaseOrigin(req)) });
   }
+  if (body?.action === 'email') { // 只存 Email，不寄信
+    const email = normalizeEmail(body.email);
+    if (!isEmail(email)) return json({ error: 'Email 格式不正確' }, 400);
+    await save({ email, mailFails: 0 });
+    return json({ ok: true });
+  }
   if (body?.action === 'resend') {
+    if (!loan.email || !loan.dueDate) return json({ error: '請先填好 Email 和歸還日期' }, 409);
     const mailed = await sendLoanMail(loan.mailPending || 'created', loan, getBaseOrigin(req));
     return mailed ? json({ ok: true, mailed }) : json({ error: '寄信失敗，請檢查信箱設定' }, 502);
   }
