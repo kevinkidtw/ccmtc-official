@@ -27,3 +27,13 @@ export function readLookup(token, adminToken, now = Date.now()) {
   const { e, x } = JSON.parse(Buffer.from(payload, 'base64url'));
   return x > now ? e : null;
 }
+
+/** 核對頁的連結代碼：固定值，由 ADMIN_TOKEN 衍生，猜不到。只能看核對頁，不能登入後台。 */
+export const reviewToken = adminToken => createHmac('sha256', createHash('sha256').update(`ccmtc-loan-review-v1:${adminToken}`).digest()).update('review').digest('base64url');
+
+export function isReviewToken(token, adminToken) {
+  if (!adminToken || typeof token !== 'string') return false;
+  const got = Buffer.from(token);
+  const want = Buffer.from(reviewToken(adminToken));
+  return got.length === want.length && timingSafeEqual(got, want);
+}

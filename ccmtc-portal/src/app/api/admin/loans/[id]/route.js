@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { getBaseOrigin } from '@/lib/siteAuth';
 import { isAdminToken, json } from '@/lib/teacherSession';
 import { sendLoanMail, withItems } from '@/lib/loanServer';
-import { dueDateError, taipeiDate } from '@/lib/loan.mjs';
+import { dueDateError, resolveNote, REVIEW_LABEL, taipeiDate } from '@/lib/loan.mjs';
 import { normalizeEmail, isEmail } from '@/lib/printApplication.mjs';
 
 /** 管理者：標記歸還、改回借用中、修改期限（有 Email 時會寄信通知老師）、補上或更正 Email、重寄確認信。 */
@@ -10,10 +10,29 @@ export async function PUT(req, { params }) {
   if (!isAdminToken(req)) return json({ error: 'Unauthorized' }, 401);
   const { id } = await params;
   const body = await req.json().catch(() => null);
-  const loan = await prisma.loan.findUnique({ where: { id }, include: withItems });
+  const loan = await prisma.loan.findUnique({ where: { id }, include: { ...withItems, review: true } });
   if (!loan) return json({ error: '找不到這筆借用' }, 404);
   const save = data => prisma.loan.update({ where: { id }, data, include: withItems });
 
+  // 核對完成。apply：照老師的回覆更新紀錄；否則只拿掉「待核對」和回覆，借用狀態不變。
+  if (body?.action === 'checked') {
+    const r = loan.review;
+    const today = taipeiDate();
+    const using = body.apply === true && r?.answer === 'using';
+    if (body.apply === true && (!r || r.answer === 'other')) return json({ error: '這則回覆要由你判斷後自行更新' }, 409);
+    if (using) {
+      const error = dueDateError(r.dueDate, today);
+      if (error) return json({ error: `老師填的歸還日期已經不能用：${error}` }, 409);
+    }
+    const note = resolveNote(loan.note, r ? `核對結果 ${today}：${REVIEW_LABEL[r.answer]}${r.note ? `，${r.note}` : ''}` : `核對完成 ${today}`);
+    const change = using ? { status: 'active', returnedAt: null, dueDate: r.dueDate, dueSetOn: today, email: r.email, consentAt: r.createdAt, returnConfirmedFor: null, mailPending: 'created', mailFails: 0 }
+      : body.apply === true && loan.status === 'active' ? { status: 'returned', returnedAt: new Date() } : {};
+    const [updated] = await prisma.$transaction([
+      prisma.loan.update({ where: { id }, data: { ...change, note }, include: withItems }),
+      prisma.loanReview.deleteMany({ where: { loanId: id } }),
+    ]);
+    return json({ ok: true, ...(using && { mailed: await sendLoanMail('created', updated, getBaseOrigin(req)) }) });
+  }
   if (body?.action === 'return') { await save({ status: 'returned', returnedAt: new Date() }); return json({ ok: true }); }
   if (body?.action === 'reopen') { await save({ status: 'active', returnedAt: null }); return json({ ok: true }); }
   if (loan.status !== 'active') return json({ error: '這筆借用已經歸還' }, 409);
@@ -43,7 +62,8 @@ export async function PUT(req, { params }) {
 export async function DELETE(req, { params }) {
   if (!isAdminToken(req)) return json({ error: 'Unauthorized' }, 401);
   const { id } = await params;
-  const [, , { count }] = await prisma.$transaction([
+  const [, , , { count }] = await prisma.$transaction([
+    prisma.loanReview.deleteMany({ where: { loanId: id } }),
     prisma.loanItem.deleteMany({ where: { loanId: id } }),
     prisma.loanPhoto.deleteMany({ where: { loanId: id } }),
     prisma.loan.deleteMany({ where: { id } }),

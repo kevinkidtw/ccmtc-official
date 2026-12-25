@@ -4,7 +4,7 @@ import {
   validateLoan, dueDateError, reminderDate, needsReminder, taipeiDate, isDate, isJpeg, duplicateAssets, assetKey, MAX_ITEMS,
 } from '../src/lib/loan.mjs';
 import { buildMail, manageUrl } from '../src/lib/loanMail.mjs';
-import { signLookup, readLookup, LOOKUP_DAYS } from '../src/lib/loanLookup.mjs';
+import { signLookup, readLookup, LOOKUP_DAYS, reviewToken, isReviewToken } from '../src/lib/loanLookup.mjs';
 
 const today = '2026-12-23';
 const ok = { school: '範例國小', name: '王小明', email: 'T@Example.com', dueDate: '2027-03-01', consent: true, items: [{ name: '雷射切割機', assetNo: '314-01', photo: 0 }] };
@@ -107,4 +107,29 @@ test('查詢連結：只認自己的簽章與期限，改內容或換金鑰都�
 
 test('舊紀錄沒有歸還日期時不寄提醒', () => {
   assert.equal(needsReminder({ status: 'active', dueDate: null, dueSetOn: null, reminderSentFor: null }, today), false);
+});
+
+test('核對頁：代碼只認自己的，姓名遮字，只列需要核對的舊紀錄', async () => {
+  const { maskName, needsCheck, checkQuestion, resolveNote } = await import('../src/lib/loan.mjs');
+  const t = reviewToken('k1');
+  assert.ok(isReviewToken(t, 'k1'));
+  for (const bad of [reviewToken('k2'), '', null, `${t}x`]) assert.equal(isReviewToken(bad, 'k1'), false);
+  assert.equal(isReviewToken(t, ''), false);
+  assert.deepEqual(['王小明', '王明', '小明主任', '王老師', '王小明老師', '（未填）'].map(maskName), ['王○明', '王○', '小○主任', '王老師', '王○明老師', '']);
+  const base = { imported: true, status: 'active', dueDate: null, note: null };
+  assert.ok(needsCheck(base));
+  assert.ok(needsCheck({ ...base, status: 'returned', note: '甲\n待核對：還了嗎？' }));
+  for (const no of [{ imported: false }, { dueDate: '2027-01-01' }, { status: 'returned', note: '甲' }]) assert.equal(needsCheck({ ...base, ...no }), false);
+  assert.equal(checkQuestion('聯絡手機 0900\n待核對：還了嗎？'), '還了嗎？');
+  assert.equal(resolveNote('甲\n待核對：還了嗎？', '核對結果'), '甲\n核對結果');
+});
+
+test('核對回覆：還在使用要有日期、Email 和同意；其他情況要說明', async () => {
+  const { validateReview } = await import('../src/lib/loan.mjs');
+  const using = { answer: 'using', dueDate: '2027-01-20', email: 'A@Example.com', consent: true };
+  assert.equal(validateReview(using, '2026-12-25').data.email, 'a@example.com');
+  assert.deepEqual(validateReview({ answer: 'returned', email: 'a@b.tw' }, '2026-12-25').data, { answer: 'returned', note: null, dueDate: null, email: null });
+  for (const bad of [{ ...using, dueDate: '2026-12-25' }, { ...using, email: 'x' }, { ...using, consent: false }, { answer: 'other' }, { answer: 'toString' }, { answer: 'returned', note: 'https://x.tw' }, null]) {
+    assert.ok(validateReview(bad, '2026-12-25').error);
+  }
 });

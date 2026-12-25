@@ -89,6 +89,18 @@ model Loan {
   updatedAt          DateTime    @updatedAt
   items              LoanItem[]
   photos             LoanPhoto[]
+  review             LoanReview?
+}
+
+// 2026-12-25 老師在核對頁（/loan/review）的回覆，每筆借用只留最新一則；管理者處理後刪除
+model LoanReview {
+  loanId    String   @id
+  loan      Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  answer    String // returned | using | other
+  dueDate   String?
+  email     String?
+  note      String?
+  createdAt DateTime @default(now())
 }
 
 model LoanItem {

@@ -105,3 +105,40 @@ export function duplicateAssets(loans) {
   }
   return new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
 }
+
+/** 需要老師核對的舊紀錄：借用中但沒有歸還日期，或備註標了「待核對」。 */
+const CHECK = '待核對：';
+const checkLines = note => (note || '').split('\n').filter(l => l.startsWith(CHECK));
+export const needsCheck = l => Boolean(l.imported) && ((l.status === 'active' && !l.dueDate) || checkLines(l.note).length > 0);
+export const checkQuestion = note => checkLines(note).map(l => l.slice(CHECK.length)).join(' ') || null;
+
+/** 核對完成：拿掉「待核對」，留下結果。 */
+export const resolveNote = (note, result) => [...(note || '').split('\n').filter(l => l && !l.startsWith(CHECK)), result].join('\n');
+
+/** 核對頁上的姓名遮掉第二個字，保留職稱；沒有登記姓名時回傳空字串。 */
+export function maskName(name) {
+  if (!name || name.startsWith('（')) return '';
+  const [, base, title] = name.match(/^(.+?)(老師|主任|組長|校長)?$/);
+  const c = [...base];
+  if (c.length > 1) c[1] = '○';
+  return c.join('') + (title || '');
+}
+
+export const REVIEW_LABEL = { returned: '已經歸還', using: '還在使用', other: '其他情況' };
+
+/** 核對頁的回覆。還在使用的要留日期和 Email，之後才寄得到提醒。 */
+export function validateReview(body, today) {
+  const answer = body?.answer;
+  if (typeof answer !== 'string' || !Object.hasOwn(REVIEW_LABEL, answer)) return { error: '請選擇實際情況' };
+  const note = cleanText(body?.note);
+  if (note.length > 200) return { error: '說明請在 200 字內' };
+  if (hasUrl(note)) return { error: '請不要在欄位裡填網址' };
+  if (answer === 'other' && !note) return { error: '請說明實際情況' };
+  if (answer !== 'using') return { data: { answer, note: note || null, dueDate: null, email: null } };
+  const dateError = dueDateError(body?.dueDate, today);
+  if (dateError) return { error: dateError };
+  const email = normalizeEmail(body?.email);
+  if (!isEmail(email)) return { error: 'Email 格式不正確，請再檢查一次' };
+  if (body?.consent !== true) return { error: '請先勾選同意使用 Email' };
+  return { data: { answer, note: note || null, dueDate: body.dueDate, email } };
+}

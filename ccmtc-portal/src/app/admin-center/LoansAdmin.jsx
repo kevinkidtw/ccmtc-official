@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { assetKey, daysBetween, duplicateAssets, taipeiDate } from '@/lib/loan.mjs';
+import { assetKey, checkQuestion, daysBetween, duplicateAssets, needsCheck, REVIEW_LABEL, taipeiDate } from '@/lib/loan.mjs';
 
 const btn = (color = '#94a3b8') => ({
   padding: '7px 12px', borderRadius: 8, border: `1.5px solid ${color}`, background: 'transparent',
@@ -9,7 +9,7 @@ const btn = (color = '#94a3b8') => ({
 const tag = (bg, fg) => ({ background: bg, color: fg, borderRadius: 6, padding: '2px 8px', fontSize: '0.78rem', fontWeight: 800, marginRight: 6, display: 'inline-block' });
 const day = d => taipeiDate(new Date(d).getTime());
 
-const FILTERS = [['active', '借用中'], ['overdue', '已逾期'], ['soon', '30 天內到期'], ['nodue', '沒有歸還日期'], ['returned', '已歸還']];
+const FILTERS = [['active', '借用中'], ['overdue', '已逾期'], ['soon', '30 天內到期'], ['nodue', '沒有歸還日期'], ['returned', '已歸還'], ['check', '待老師核對'], ['replied', '老師已回覆']];
 
 /** 教具借用總覽：所有借用資訊與期限。 */
 export default function LoansAdmin() {
@@ -36,6 +36,12 @@ export default function LoansAdmin() {
     load();
   };
 
+  const copyLink = async () => {
+    const url = `${window.location.origin}/loan/review#${data.reviewToken}`;
+    try { await navigator.clipboard.writeText(url); show('已複製核對頁連結，可以貼到老師群組'); }
+    catch { window.prompt('請複製這個連結', url); }
+  };
+
   if (!data) return <p>載入中…</p>;
   if (!data.enabled) return <div className="glass-panel" style={{ padding: '1.75rem' }}>借用系統尚未開放。</div>;
 
@@ -47,6 +53,8 @@ export default function LoansAdmin() {
     nodue: l => l.status === 'active' && !l.dueDate,
     soon: l => l.status === 'active' && l.dueDate && left(l) >= 0 && left(l) <= 30,
     returned: l => l.status === 'returned',
+    check: l => needsCheck(l) && !l.review,
+    replied: l => Boolean(l.review),
   };
   const dup = duplicateAssets(data.loans);
   const key = q.trim().toLowerCase();
@@ -62,6 +70,13 @@ export default function LoansAdmin() {
       <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '1rem', lineHeight: 1.7 }}>
         老師從 <a href="/loan" target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>/loan</a> 登記。依歸還日期排序，收到教具後請按「已歸還」。
       </p>
+      {data.loans.some(l => needsCheck(l)) && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: '1rem', fontSize: '0.88rem' }}>
+          <span>給老師核對舊紀錄：</span>
+          <button type="button" style={btn('var(--theme-color)')} onClick={copyLink}>複製核對頁連結</button>
+          <a href={`/loan/review#${data.reviewToken}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>打開看看</a>
+        </div>
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: '1rem' }}>
         {FILTERS.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
@@ -108,7 +123,19 @@ export default function LoansAdmin() {
                   {l.imported ? `${l.borrowedOn || '借用日期不明'} 借出` : `${day(l.createdAt)} 登記`}{l.dueDate && l.reminderSentFor === l.dueDate && '・已寄歸還提醒'}{l.returnedAt && `・${day(l.returnedAt)} 歸還`}
                   {l.note && <div style={{ whiteSpace: 'pre-line' }}>備註：{l.note}</div>}
                 </div>
+                {l.review && (
+                  <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 10, padding: '0.7rem 0.9rem', marginBottom: 8, fontSize: '0.88rem', overflowWrap: 'anywhere' }}>
+                    <b>老師回覆：{REVIEW_LABEL[l.review.answer]}</b>（{day(l.review.createdAt)}）
+                    {l.review.dueDate && <div>預計歸還 {l.review.dueDate}・{l.review.email}</div>}
+                    {l.review.note && <div>說明：{l.review.note}</div>}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                      {l.review.answer !== 'other' && <button type="button" style={btn('#10b981')} onClick={() => call(l, 'PUT', { action: 'checked', apply: true }, l.review.answer === 'using' ? '已更新，確認信已寄給老師' : '已標記歸還')}>{l.review.answer === 'using' ? '照回覆更新並寄確認信' : '照回覆標記歸還'}</button>}
+                      <button type="button" style={btn()} onClick={() => call(l, 'PUT', { action: 'checked' }, '已標示核對完成，借用狀態沒有改變')}>只標示已核對</button>
+                    </div>
+                  </div>
+                )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                  {!l.review && checkQuestion(l.note) && <button type="button" style={btn()} onClick={() => call(l, 'PUT', { action: 'checked' }, '已標示核對完成，借用狀態沒有改變')}>標示已核對</button>}
                   {active && <button type="button" style={btn('#10b981')} onClick={() => call(l, 'PUT', { action: 'return' }, '已標記歸還')}>已歸還</button>}
                   {active && due.id !== l.id && <button type="button" style={btn()} onClick={() => setDue({ id: l.id, value: l.dueDate || '' })}>{l.dueDate ? '改期限' : '設定歸還日期'}</button>}
                   {active && due.id === l.id && (

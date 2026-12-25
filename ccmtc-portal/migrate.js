@@ -136,6 +136,14 @@ try {
       "data" BLOB NOT NULL
     );
     CREATE INDEX IF NOT EXISTS "LoanPhoto_loanId_idx" ON "LoanPhoto" ("loanId");
+    CREATE TABLE IF NOT EXISTS "LoanReview" (
+      "loanId" TEXT NOT NULL PRIMARY KEY REFERENCES "Loan" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+      "answer" TEXT NOT NULL,
+      "dueDate" TEXT,
+      "email" TEXT,
+      "note" TEXT,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
     CREATE TABLE IF NOT EXISTS "LoanAiUsage" (
       "day" TEXT NOT NULL PRIMARY KEY,
       "count" INTEGER NOT NULL DEFAULT 0

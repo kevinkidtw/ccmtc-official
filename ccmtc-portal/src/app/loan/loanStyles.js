@@ -24,6 +24,7 @@ export const loanCss = `${printCss}
 .ln-guide li{display:grid;grid-template-columns:1fr 300px;gap:1.2rem;align-items:start}
 .ln-guide h3{display:flex;align-items:center;margin:0 0 .5rem}
 .ln-guide img{display:block;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px}
+.ln-select{width:100%;min-height:48px;font:inherit;font-size:1rem;padding:.6rem .85rem;border:1.5px solid #94a3b8;border-radius:10px;background:#fff}
 .ln-mine{list-style:none;padding:0;display:grid;gap:1rem}
 .ln-adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
 .ln-add small{display:block;font-weight:400;color:#526075;font-size:.88rem}
