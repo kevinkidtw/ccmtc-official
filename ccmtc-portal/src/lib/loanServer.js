@@ -51,7 +51,8 @@ export async function createLimited(email) {
 
 export const withItems = { items: { orderBy: { sortOrder: 'asc' } } };
 
-function transport() {
+/** 寄信設定（SMTP_*）；3D 列印的開通通知也用這一組。沒設定時回傳 null。 */
+export function transport() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_HOST) return null;
   const port = Number(SMTP_PORT) || 465;
@@ -63,7 +64,7 @@ function transport() {
   });
 }
 
-const from = () => process.env.SMTP_FROM || process.env.SMTP_USER;
+export const from = () => process.env.SMTP_FROM || process.env.SMTP_USER;
 
 /** 寄查詢連結。失敗只記代碼，老師再查一次即可，不另外補寄。 */
 export async function sendLookupMail(email, origin) {

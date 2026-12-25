@@ -1,6 +1,7 @@
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import ApplyForm from './ApplyForm';
+import { INSTALL_BASE, INSTALL_NEEDS, INSTALL_PUBLIC, INSTALL_TOTAL, filesReady, installCommands } from '@/config/printLab.mjs';
 import CopyPrompt from './CopyPrompt';
 import { printCss } from './printStyles';
 import { AI_PROMPT, COMMON_SIZE, MACHINES, PRINT_SITE, SHOTS, TROUBLES, WORK_HOURS } from '@/config/printGuide.mjs';
@@ -150,15 +151,38 @@ export default function PrintPage() {
             <p>想要每一台都能印，成品請小於 {COMMON_SIZE.join(' × ')} mm。</p>
           </div>
           <div className="pg-card" style={{ marginTop: '1rem' }}>
-            <h3>方法 B：安裝 PrintLab，讓 AI 直接投件</h3>
-            <p>適合常常列印、願意在電腦上安裝軟體的老師。AI 會幫你切片、檢查並排進佇列，但<b>不能替你開始列印</b>，最後仍然要你確認板子是空的，再按開始。</p>
+            <h3>方法 B：安裝 PrintLab，用 AI 直接投件</h3>
+            <p>適合常常列印的老師。AI 會幫你切片、檢查，你同意後再排進佇列。<b>AI 不會開始列印</b>，最後仍然要你確認板子是空的，再自己按開始。</p>
+            <p className="pg-alert"><b>第一版只支援：</b>三台 A2L、0.4 mm 噴嘴、單一顏色的 PLA。不會自動加支撐，懸空多的模型要先改設計或改方向。</p>
+            <h4 className="pg-sub">開始之前</h4>
             <ul className="pg-list">
-              <li>申請時勾選「讓 AI 直接投件」，中心會另外聯絡你。</li>
-              <li>安裝檔、設定說明和投件金鑰都向中心領取。網路上的公開版沒有投件到中心的功能。</li>
-              <li>金鑰是老師們共用的，請不要貼到對話、群組、文件或簡報。不小心外流，請馬上在種子教師 LINE 群組通知中心更換，但不要貼出金鑰內容。</li>
-              <li>檔名請寫上學校和姓名，大家才知道是誰投的。</li>
-              <li>投件到 A2L 時，機台必須開機連線，選到的料槽也要有線材，否則會被擋下。</li>
+              <li>申請時要勾選「讓 AI 直接投件」。通過後，中心會個別把投件碼私訊給你。</li>
+              <li>電腦：{INSTALL_NEEDS}</li>
+              <li>時間：{INSTALL_TOTAL}</li>
+              <li>要有能操作電腦檔案的 AI，例如 Claude Code 或 Codex。只能聊天的 AI 不行。</li>
             </ul>
+            <h4 className="pg-sub">安裝</h4>
+            <ol className="pg-list">
+              <li><b>貼上一行指令</b>
+                {INSTALL_PUBLIC && filesReady() ? installCommands(INSTALL_BASE).map(c => (
+                  <div key={c.label} style={{ margin: '.6rem 0 1rem' }}>
+                    <p><b>{c.label}</b>：{c.open}貼上這行，再按 Enter。</p>
+                    <CopyPrompt text={c.command} label={`${c.label} 安裝指令`} button="複製指令" />
+                  </div>
+                )) : <>：準備中，完成後會放在這裡。</>}
+              </li>
+              <li><b>補裝缺少的軟體</b>：它會先檢查電腦，有缺少的才問你，按 Enter 繼續。Windows 跳出授權視窗時，確認是 Bambu Studio 再按「是」；之後 1–3 分鐘沒有動靜是正常的。不需要關閉防毒軟體。</li>
+              <li><b>等測試切片</b>：看到「測試切片成功」就是裝好了。中間閃過 [error] 沒關係。</li>
+              <li><b>貼上投件碼</b>：出現提示時自己貼上，再按 Enter。畫面不會顯示任何字，這是正常的。</li>
+              <li><b>完成</b>：看到「連線正常」和「全部完成」就可以投件。出現「停下來了」時，再執行一次同一行指令會接著做；仍然不行，請把畫面告訴中心，但不要拍到投件碼。</li>
+            </ol>
+            <h4 className="pg-sub">投件</h4>
+            <ol className="pg-list">
+              <li>在安裝好的資料夾開啟 AI，說出要印的檔案、件數、機台和料槽。</li>
+              <li>AI 會列出機台、料槽、時間和用量。確認後，告訴它可以排進佇列。</li>
+              <li>到 <Site /> 照<a href="#print">在家投件</a>的第 3 步做起，自己按開始。顏色、品牌和剩餘量不會自動檢查，請自己核對。</li>
+            </ol>
+            <p className="pg-alert"><b>投件碼等同密碼。</b>每位老師各一組，不要轉傳，也不要貼給 AI。電腦遺失或投件碼外流，請立刻在種子教師 LINE 群組通知中心停用，但不要貼出投件碼。</p>
           </div>
         </section>
 

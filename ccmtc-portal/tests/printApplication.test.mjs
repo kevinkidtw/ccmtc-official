@@ -73,3 +73,9 @@ test('教學頁機台清單：三台 A2L 與一台 A1，共同列印範圍不變
   ]);
   assert.deepEqual(COMMON_SIZE, [256, 256, 256]);
 });
+
+test('教學頁方法 B：貼一行指令、貼投件碼；沒有寫死的安裝網址', () => {
+  const page = readFileSync(new URL('../src/app/print/page.jsx', import.meta.url), 'utf8');
+  for (const text of ['貼上一行指令', '補裝缺少的軟體', '等測試切片', '貼上投件碼', '準備中', 'INSTALL_PUBLIC && filesReady()', '也不要貼給 AI', '每位老師各一組', '不會自動加支撐']) assert.ok(page.includes(text), text);
+  for (const text of ['金鑰是老師們共用的', '檔名請寫上學校和姓名', '.zip', 'teacher.sh', 'teacher.cmd']) assert.ok(!page.includes(text), text);
+});

@@ -82,6 +82,18 @@ try {
     )
   `).run();
 
+  // 2026-12-25 代號與開通通知（只存代號，不存投件碼）
+  addColumn('PrintApplication', 'teacherCode', "TEXT");
+  addColumn('PrintApplication', 'noticeAt', "DATETIME");
+  addColumn('PrintApplication', 'noticeResult', "TEXT");
+  db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS "PrintApplication_teacherCode_key" ON "PrintApplication" ("teacherCode")`).run();
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS "PrintRetiredCode" (
+      "code" TEXT NOT NULL PRIMARY KEY,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+
   // 2026-12-23 教具與設備借用（/loan）
   console.log('[migrate] Creating Loan tables if not exists...');
   db.exec(`

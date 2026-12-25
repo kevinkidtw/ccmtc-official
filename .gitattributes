@@ -1,0 +1,3 @@
+# 安裝檔要和登記的 SHA-256 完全相同，不可轉換換行。
+/ccmtc-portal/print-lab-files/setup.* -text
+/ccmtc-portal/print-lab-files/*.zip binary

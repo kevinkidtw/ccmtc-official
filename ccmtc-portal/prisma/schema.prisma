@@ -50,8 +50,18 @@ model PrintApplication {
   reviewNote String?
   consentAt  DateTime
   reviewedAt DateTime?
+  // 2026-12-25 代號與開通通知。只存代號（例如 T02），投件碼不進資料庫。
+  teacherCode  String?   @unique
+  noticeAt     DateTime? // 最近一次寄出開通通知的時間
+  noticeResult String?   // sending | sent | failed
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
+}
+
+// 給過老師的代號，之後不再配給別人。只有代號，沒有個資，所以刪除申請後仍保留。
+model PrintRetiredCode {
+  code      String   @id
+  createdAt DateTime @default(now())
 }
 
 // 2026-12-23 教具與設備借用（/loan）。含個資與照片，只在後台顯示；日期一律存台灣日期 YYYY-MM-DD。

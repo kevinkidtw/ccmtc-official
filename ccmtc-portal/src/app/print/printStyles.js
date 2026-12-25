@@ -18,6 +18,7 @@ export const printCss = `
 .pg-steps>li{counter-increment:s;position:relative;background:#fff;border:1px solid #e8edf3;border-radius:16px;padding:1.15rem 1.25rem 1.15rem 4rem}
 .pg-steps>li::before{content:counter(s);position:absolute;left:1.15rem;top:1.1rem;width:32px;height:32px;border-radius:50%;
   background:var(--theme-color);color:#1a1a2e;font-weight:900;display:grid;place-items:center}
+.pg-sub{font-size:1rem;font-weight:800;margin-top:1.1rem}
 .pg-steps ul,.pg-list{padding-left:1.2rem;margin-top:.3rem}
 .pg-order{border:2px solid var(--theme-color);background:var(--theme-lighter);border-radius:16px;padding:1.1rem 1.25rem;margin-bottom:1.1rem}
 .pg-order ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.7rem 0}

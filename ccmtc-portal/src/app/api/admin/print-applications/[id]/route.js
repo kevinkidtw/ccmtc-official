@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { isAdminToken, json } from '@/lib/teacherSession';
+import { retireCode } from '@/lib/printCodes';
 import { APPLICATION_STATUS } from '@/lib/printApplication.mjs';
 
 /** 管理者：通過、退回或改回待審核。只改這裡的紀錄，不會動 Cloudflare 或 Bambuddy。 */
@@ -25,6 +26,12 @@ export async function PUT(req, { params }) {
 export async function DELETE(req, { params }) {
   if (!isAdminToken(req)) return json({ error: 'Unauthorized' }, 401);
   const { id } = await params;
-  const { count } = await prisma.printApplication.deleteMany({ where: { id } });
-  return count ? json({ ok: true }) : json({ error: '找不到申請' }, 404);
+  const row = await prisma.printApplication.findUnique({ where: { id }, select: { teacherCode: true } });
+  if (!row) return json({ error: '找不到申請' }, 404);
+  await prisma.$transaction([
+    // 投件碼可能已經交出去了，所以刪掉申請後，代號也不再配給別人。
+    ...(row.teacherCode ? [retireCode(row.teacherCode)] : []),
+    prisma.printApplication.deleteMany({ where: { id } }),
+  ]);
+  return json({ ok: true });
 }
