@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeCode, freeCodes, suggestCodes, noticeProblem, noticeBlocked, buildNotice } from '../src/lib/printNotice.mjs';
+import { copyCodeCommand, lineMessage, normalizeCode, freeCodes, suggestCodes, noticeProblem, noticeBlocked, buildNotice } from '../src/lib/printNotice.mjs';
 import { mkdtempSync, writeFileSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -122,4 +122,21 @@ test('print-lab-files：只有說明和清單裡的檔案，內容相符，指�
     for (const part of [INSTALL_BASE, zip, INSTALL_FILES[zip]]) assert.ok(text.includes(part), `${n} ${part}`);
     assert.ok(!text.includes('__DOWNLOAD_BASE__'));
   }
+});
+
+test('LINE 訊息：帶入姓名和代號，首位測試和一般版開頭不同；沒有代號或沒勾 AI 就沒有訊息', () => {
+  const m = lineMessage({ ...app, name: '王小明 老師', teacherCode: 'T07' });
+  assert.ok(m.startsWith('王小明老師好，這裡是車城科技中心。\n您的 3D 列印 AI 投件已經開通！'));
+  assert.equal(m.match(/T07/g).length, 2);
+  for (const part of ['ccmtc.tw@gmail.com', '垃圾郵件', '等同密碼', '不要貼給 AI', '把那則訊息刪除', '不要拍到投件碼']) assert.ok(m.includes(part), part);
+  const first = lineMessage({ ...app, teacherCode: 'T01' });
+  assert.ok(first.includes('第一位測試的老師') && !first.includes('已經開通'));
+  assert.equal(lineMessage({ ...app, teacherCode: null }), '');
+  assert.equal(lineMessage({ ...app, wantsAi: false }), '');
+});
+
+test('複製投件碼的指令：T01 直接讀檔，其他用批次工具；格式不對就沒有指令', () => {
+  assert.equal(copyCodeCommand('T01'), 'pbcopy < ~/Projects/PrintLab老師版/admin/codes/T01.txt');
+  assert.ok(copyCodeCommand('T02').endsWith('/admin/batch_codes.py copy T02'));
+  for (const bad of ['', null, 'T02; rm x', '../T02']) assert.equal(copyCodeCommand(bad), '');
 });

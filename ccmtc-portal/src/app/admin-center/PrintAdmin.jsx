@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { APPLICATION_STATUS, approvedEmails } from '@/lib/printApplication.mjs';
+import { copyCodeCommand, lineMessage } from '@/lib/printNotice.mjs';
 import PrintNotice from './PrintNotice';
 
 const btn = (color = 'var(--theme-color)') => ({
@@ -86,8 +87,8 @@ export default function PrintAdmin({ onPending }) {
       <h2 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '0.5rem', borderLeft: '4px solid var(--theme-color)', paddingLeft: 12 }}>3D 列印申請</h2>
       <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '1rem', lineHeight: 1.7 }}>
         老師從 <a href="/print" target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>/print</a> 送出申請。
-        順序：確認是本人 → 按「通過」→ 把 Email 加進 Cloudflare 名單 → 配發代號（要用 AI 投件的老師）→ 寄開通通知。
-        投件碼請另外私訊給老師，不要填在這裡。
+        順序：確認是本人 → 按「通過」→ 把 Email 加進 Cloudflare 名單 → 配發代號（要用 AI 投件的老師）→ 寄開通通知 → 複製 LINE 訊息傳給老師 → 另外單獨傳一則投件碼。
+        投件碼不要填在這裡。
       </p>
       {codes && (
         <p role="note" style={{ fontSize: '0.88rem', lineHeight: 1.7, marginBottom: '1rem', padding: '8px 14px', borderRadius: 10,
@@ -132,6 +133,19 @@ export default function PrintAdmin({ onPending }) {
                     </span>
                   </div>
                 )}
+                {a.status === 'approved' && lineMessage(a) && (a.noticeResult === 'sent' ? (
+                  <div style={{ marginTop: 8, fontSize: '0.85rem', lineHeight: 1.7 }}>
+                    <button type="button" style={btn()} onClick={() => copy(lineMessage(a), '已複製 LINE 訊息。投件碼請另外單獨傳一則')}>複製 LINE 訊息</button>
+                    <p style={{ marginTop: 6 }}>投件碼要另外單獨傳一則，而且只傳到和老師的一對一聊天，不要傳到群組。在你的 Mac 終端機執行下面這行，投件碼會放進剪貼簿：</p>
+                    <code style={{ display: 'block', background: '#f1f5f9', borderRadius: 8, padding: '8px 12px', margin: '4px 0 6px', overflowWrap: 'anywhere' }}>{copyCodeCommand(a.teacherCode)}</code>
+                    <button type="button" style={btn('#94a3b8')} onClick={() => copy(copyCodeCommand(a.teacherCode), '已複製指令，請貼到終端機執行')}>複製指令</button>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 8, fontSize: '0.85rem' }}>
+                    <button type="button" disabled aria-describedby={`line-${a.id}`} style={{ ...btn('#cbd5e1'), color: '#64748b', cursor: 'not-allowed' }}>複製 LINE 訊息</button>
+                    <span id={`line-${a.id}`} style={{ marginLeft: 8, color: 'var(--text-muted)' }}>請先寄出開通通知，訊息裡會請老師看那封信</span>
+                  </div>
+                ))}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {a.status === 'pending' && <button type="button" style={btn('#10b981')} onClick={() => review(a, 'approved')}>通過</button>}

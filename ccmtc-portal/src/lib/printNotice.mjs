@@ -42,6 +42,31 @@ export function noticeBlocked(a, { first = false, base = installBase(), open = I
   return null;
 }
 
+/** 第一位測試的老師用的代號。 */
+const FIRST_CODE = 'T01';
+
+/** 私訊給老師的 LINE 訊息，投件碼由管理者另外一則貼上。沒有代號就沒有訊息。 */
+export function lineMessage(a) {
+  if (!a.wantsAi || !a.teacherCode) return '';
+  return `${a.name.replace(/\s*老師$/, '')}老師好，這裡是車城科技中心。
+${a.teacherCode === FIRST_CODE ? '謝謝您願意當第一位測試的老師！' : '您的 3D 列印 AI 投件已經開通！'}
+
+安裝步驟已經寄到您申請時填的信箱（寄件人 ccmtc.tw@gmail.com），沒看到的話請找一下垃圾郵件。
+
+下一則訊息是您專屬的投件碼，代號是 ${a.teacherCode}。安裝到最後會請您貼上，畫面不會顯示任何字，這是正常的。如果接著問「投件代號」，請輸入 ${a.teacherCode}。
+
+投件碼等同密碼，請不要轉傳，也不要貼給 AI。設定完成後，請把那則訊息刪除。
+
+遇到問題請直接回覆那封信，附上截圖就可以，截圖請不要拍到投件碼。謝謝您！`;
+}
+
+/** 管理者在自己的 Mac 把投件碼放進剪貼簿的指令。只組出指令，網站讀不到投件碼。T01 是單獨建立的，其他代號由批次工具管理。 */
+export function copyCodeCommand(code) {
+  const c = normalizeCode(code), admin = '~/Projects/PrintLab老師版/admin';
+  if (!c) return '';
+  return c === FIRST_CODE ? `pbcopy < ${admin}/codes/T01.txt` : `~/Projects/PrintLab/Runtime/venv/bin/python ${admin}/batch_codes.py copy ${c}`;
+}
+
 const TODO = '【待補】';
 
 /**
