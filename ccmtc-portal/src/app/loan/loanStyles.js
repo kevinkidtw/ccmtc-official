@@ -18,6 +18,12 @@ export const loanCss = `${printCss}
 .pg .ln-btn{min-height:46px;padding:.5rem 1rem;border:1.5px solid #94a3b8;border-radius:10px;background:#fff;color:var(--text-main);font:inherit;font-weight:700;cursor:pointer}
 .ln-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .ln-link{display:inline-block;padding:.5rem 0;font-weight:800;color:#1e40af;text-decoration:underline}
+.ln-links{column-gap:1.5rem;row-gap:0}
+.ln #guide{margin-top:3.5rem;scroll-margin-top:calc(var(--nav-height) + 16px)}
+.ln-guide{list-style:none;padding:0;display:grid;gap:1rem}
+.ln-guide li{display:grid;grid-template-columns:1fr 300px;gap:1.2rem;align-items:start}
+.ln-guide h3{display:flex;align-items:center;margin:0 0 .5rem}
+.ln-guide img{display:block;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px}
 .ln-mine{list-style:none;padding:0;display:grid;gap:1rem}
 .ln-adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
 .ln-add small{display:block;font-weight:400;color:#526075;font-size:.88rem}
@@ -34,5 +40,6 @@ export const loanCss = `${printCss}
   .ln-shot{grid-template-columns:1fr}
   .ln-shot>img{width:100%;height:200px}
   .ln-item{grid-template-columns:1fr}
+  .ln-guide li{grid-template-columns:1fr}
 }
 `;

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import LoanForm from './LoanForm';
+import LoanGuide from './LoanGuide';
 import { loanCss } from './loanStyles';
 import { loanEnabled } from '@/lib/loanServer';
 import { addDays, taipeiDate, MAX_DAYS } from '@/lib/loan.mjs';
@@ -24,9 +25,10 @@ export default function LoanPage() {
         <header className="pg-hero">
           <h1>教具與設備借用</h1>
           <p className="pg-lead">拍下要借的教具或工具，填好學校、姓名和歸還日期就完成登記。確認信會寄到你的信箱。</p>
-          <p><a className="ln-link" href="/loan/mine">已經借了？查詢我的借用</a></p>
+          <p className="ln-row ln-links"><a className="ln-link" href="#guide">第一次使用？看圖解說明</a><a className="ln-link" href="/loan/mine">已經借了？查詢我的借用</a></p>
         </header>
         <LoanForm minDate={addDays(today, 1)} maxDate={addDays(today, MAX_DAYS)} />
+        <LoanGuide />
       </main>
       <Footer resultsUrl={process.env.RESULTS_URL || 'http://localhost:3010'} />
     </>
