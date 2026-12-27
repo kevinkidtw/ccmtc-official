@@ -106,7 +106,7 @@ export default function ReviewLoans() {
           <option value="">全部學校（{loans.length} 筆）</option>
           {schools.map(s => <option key={s} value={s}>{s}（{loans.filter(l => l.school === s).length} 筆）</option>)}
         </select>
-        <p className="ln-note" style={{ marginTop: '.8rem' }}>編號對照：1205 是智高邏輯程式教育機器人，1206 是 AI 人工智慧積木組，1261 是科學探索組。</p>
+        <p className="ln-note" style={{ marginTop: '.8rem' }}>「型號」是廠商的產品型號，「編號」是中心的教具號碼。</p>
       </section>
       {schools.filter(s => !school || s === school).map(s => (
         <section key={s}>
