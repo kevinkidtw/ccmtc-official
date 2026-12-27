@@ -98,6 +98,21 @@ export const SITES = [
     kicker: '車城自造教育科技中心 · 2027 世界機關王 R4M 基礎組',
   },
   {
+    key: 'r4m-advanced',
+    role: 'team',
+    prefix: '/r4m-advanced',
+    title: 'R4M 進階組得名隊伍 3D 模型',
+    short: 'R4M 進階組模型',
+    icon: '🧱',
+    category: 'material',
+    year: '115',
+    status: 'active',
+    desc: '依官方公開影片重建 2026 世界機關王 R4M 進階組 12 支得名隊伍的機器人與 D 自動化平台：可轉動的 3D 模型、組裝步驟、零件品號與優劣分析。粉紅色零件為推測。',
+    upstream: 'guides', // 2026-12-28 新增，內容在 ../r4m-advanced
+    auth: null,
+    kicker: '車城自造教育科技中心 · 世界機關王 R4M 進階組',
+  },
+  {
     key: 'squid',
     role: 'team',
     prefix: '/squid',

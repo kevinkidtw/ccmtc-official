@@ -78,6 +78,14 @@ test('魷來魷去：115 版封存且公開，116 版需通行碼', () => {
   assert.equal(getSiteByPath('/squid1'), null);
 });
 
+test('R4M 進階組模型站：公開，且不和 /r4m 混在一起', () => {
+  assert.equal(accessLabel(getSite('r4m-advanced')), null);
+  // /r4m 是 /r4m-advanced 的字首，必須依邊界分開
+  assert.equal(getSiteByPath('/r4m-advanced')?.key, 'r4m-advanced');
+  assert.equal(getSiteByPath('/r4m-advanced/models/btk-a.html')?.key, 'r4m-advanced');
+  assert.equal(getSiteByPath('/r4m/pairing.html')?.key, 'r4m');
+});
+
 test('資科訓練保留註冊登入（由 ccmtc-router 處理）', () => {
   const t = getSite('training');
   assert.equal(t.access, 'register');
@@ -170,7 +178,7 @@ test('siteHref 與內部主機判斷', () => {
   assert.equal(siteHref(getSite('training')), '/資科競賽訓練/');
   assert.ok(isInternalHost('guides:80'));
   assert.ok(!isInternalHost('ccmtc.tw'));
-  assert.equal(proxiedSites().length, 9);
+  assert.equal(proxiedSites().length, 10);
   assert.equal(siteHref(getSite('lifetech-train')), '/lifetech-train/');
   assert.equal(siteHref(getSite('drone-awards')), '/drone-awards/');
 });
