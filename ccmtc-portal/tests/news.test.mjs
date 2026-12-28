@@ -48,7 +48,7 @@ test('session：簽章、竄改、到期、換金鑰、改密碼版本', () => {
   const [payload, sig] = tok.split('.');
   const forged = Buffer.from(JSON.stringify({ t: 'admin', e: 9e9, v: s.version })).toString('base64url');
   assert.equal(readSession(`${forged}.${sig}`, secret, now), null, '改內容簽章就對不上');
-  assert.equal(readSession(`${payload}.x${sig.slice(1)}`, secret, now), null);
+  assert.equal(readSession(`${payload}.${sig[0] === 'x' ? 'y' : 'x'}${sig.slice(1)}`, secret, now), null);
   assert.equal(readSession(tok, sessionSecret('token-b'), now), null, 'ADMIN_TOKEN 換了舊 session 失效');
   assert.equal(readSession(tok, secret, now + (SESSION_MAX_AGE + 1) * 1000), null, '過期');
   assert.equal(readSession('nonsense', secret, now), null);
