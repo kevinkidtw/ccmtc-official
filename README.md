@@ -100,6 +100,7 @@ sudo docker-compose logs -f competition
 * **競賽專區分區（2026-11-18）**：`sites.mjs` 每站加上 `role`。`host`＝中心辦理的競賽（主辦或承辦，`hostType` 決定徽章「中心主辦／中心承辦」），`team`＝中心隊伍參賽用的培訓與程式說明。`/contests` 依此分成兩區，各區再依學年度分組。目前中心辦理：屏南區智創機器人競賽（主辦，已封存）；參賽培訓與程式說明：無人機（中心雖列承辦單位之一，但非主要角色）、智創機器人、機關王 R4M、魷來魷去、資科競賽訓練。新增站台時務必填 `role`（單元測試會檢查）。
 * **屏東縣生活科技競賽（2026-12-03）**：新增 `/lifetech/`（公開說明站）與 `/lifetech-train/`（選手培訓教材，**需通行碼**），兩站皆由 `../lifetech-guide` 產生、放在 `guides` 容器。培訓站通行碼由 portal middleware 驗證（`auth.envVar = LIFETECH_TRAIN_PASS`）；管理者需在 NAS 的 `/volume1/docker/ccmtc-official/.env` 填入值，並在同目錄 `docker-compose.yml` 的 `portal.environment` 加上 `- LIFETECH_TRAIN_PASS=${LIFETECH_TRAIN_PASS:-}`（repo 內的 `ccmtc-portal/docker-compose.yml` 已同步）。未設定時該站回 503，不會變成公開。`guides` 的 nginx 同時加上路徑檢查（含 `../`、`%2e`、`%2f`、`%5c` 回 400），避免從公開站路徑繞到培訓站。
 * **魷來魷去改版（2026-12-22）**：115 版 `/squid/` 改為 `status: 'archived'`（公開、網址與內容保留，首頁加封存提示）；新增 116 備賽版 `/squid116/`，內容在 `../squid116-portal`，**需通行碼**（`auth.envVar = SQUID116_PASS`，值只由管理者寫在 NAS 的 `.env`，未設定時該站回 503）。
+* **統一通行碼（2026-12-28）**：`/lifetech-train/`、`/squid116/`、`/r4m-advanced/` 共用 `sites.mjs` 的 `SHARED_AUTH`，輸入一次三站都能進。值只寫在 NAS 的 `ccmtc-official/.env`（`SITE_PASS`），未設定時三站回 503。資科競賽訓練的全班通行碼（`ccmtc-training/.env` 的 `TRAIN_PASS`）設為同一個值，換通行碼時兩邊都要改。舊的 `LIFETECH_TRAIN_PASS`、`SQUID116_PASS` 已不使用。
 * **靜態容器合併（2026-11-23）**：`robot-guide`、`r4m-guide`、`squid-portal` 三個 nginx 容器併入 `guides`，`sites.mjs` 三站 `upstream` 改為 `'guides'`，compose 移除這三個服務。官網相關容器剩 `portal`、`results`、`guides` 三個。
 
 ### 6. 最新消息與教師發文後台（2026/11/23 新增）
