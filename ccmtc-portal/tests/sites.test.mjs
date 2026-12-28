@@ -24,7 +24,7 @@ test('站台清單：key、prefix 唯一且格式正確', () => {
 });
 
 // 2026-12 起生科選手培訓與魷來魷去 116 備賽版需要通行碼；其他說明站維持公開。
-const PASS_SITES = ['lifetech-train', 'squid116'];
+const PASS_SITES = ['lifetech-train', 'squid116', 'r4m-advanced'];
 
 test('說明站公開，只有 PASS_SITES 需通行碼', () => {
   for (const site of Object.values(SITES)) {
@@ -37,9 +37,9 @@ test('說明站公開，只有 PASS_SITES 需通行碼', () => {
 test('生科選手培訓：通行碼設定與前綴邊界', () => {
   const t = SITES['lifetech-train'];
   assert.equal(t.isPublic, false);
-  assert.equal(t.envVar, 'LIFETECH_TRAIN_PASS');
-  assert.equal(t.cookie, 'lifetech_train_pass');
-  assert.equal(t.signMessage, 'lifetech-train-v1');
+  assert.equal(t.envVar, 'SITE_PASS');
+  assert.equal(t.cookie, 'ccmtc_site_pass');
+  assert.equal(t.signMessage, 'ccmtc-site-v1');
   assert.equal(t.loginPath, '/guide-login?site=lifetech-train');
   assert.equal(accessLabel(getSite('lifetech-train')), '需通行碼');
   assert.equal(accessLabel(getSite('lifetech')), null);
@@ -53,9 +53,10 @@ test('生科選手培訓：通行碼設定與前綴邊界', () => {
   assert.equal(getSiteByPath('/lifetech-train')?.key, 'lifetech-train');
   assert.equal(getSiteByPath('/lifetech/rules.html')?.key, 'lifetech');
   assert.equal(getSiteByPath('/lifetechx/'), null);
-  // 各站 cookie 不得重複
-  const cookies = Object.values(SITES).map(s => s.cookie).filter(Boolean);
-  assert.equal(new Set(cookies).size, cookies.length);
+  // 需要通行碼的站共用同一組設定，登入一次全部通過
+  const locked = Object.values(SITES).filter(s => !s.isPublic);
+  assert.deepEqual(locked.map(s => s.key).sort(), [...PASS_SITES].sort());
+  for (const f of ['envVar', 'cookie', 'signMessage']) assert.equal(new Set(locked.map(s => s[f])).size, 1, f);
 });
 
 test('魷來魷去：115 版封存且公開，116 版需通行碼', () => {
@@ -65,9 +66,9 @@ test('魷來魷去：115 版封存且公開，116 版需通行碼', () => {
   assert.equal(SITES.squid.isPublic, true);
   const t = SITES.squid116;
   assert.equal(t.isPublic, false);
-  assert.equal(t.envVar, 'SQUID116_PASS');
-  assert.equal(t.cookie, 'squid116_pass');
-  assert.equal(t.signMessage, 'squid116-v1');
+  assert.equal(t.envVar, 'SITE_PASS');
+  assert.equal(t.cookie, 'ccmtc_site_pass');
+  assert.equal(t.signMessage, 'ccmtc-site-v1');
   assert.equal(t.loginPath, '/guide-login?site=squid116');
   assert.equal(accessLabel(getSite('squid116')), '需通行碼');
   // /squid 是 /squid116 的字首，必須依邊界分開，否則 116 版會被當成公開站放行
@@ -78,8 +79,8 @@ test('魷來魷去：115 版封存且公開，116 版需通行碼', () => {
   assert.equal(getSiteByPath('/squid1'), null);
 });
 
-test('R4M 進階組模型站：公開，且不和 /r4m 混在一起', () => {
-  assert.equal(accessLabel(getSite('r4m-advanced')), null);
+test('R4M 進階組模型站：需通行碼，且不和 /r4m 混在一起', () => {
+  assert.equal(accessLabel(getSite('r4m-advanced')), '需通行碼');
   // /r4m 是 /r4m-advanced 的字首，必須依邊界分開
   assert.equal(getSiteByPath('/r4m-advanced')?.key, 'r4m-advanced');
   assert.equal(getSiteByPath('/r4m-advanced/models/btk-a.html')?.key, 'r4m-advanced');

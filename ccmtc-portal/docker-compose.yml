@@ -20,6 +20,8 @@ services:
       - SQUID_PASS=${SQUID_PASS:-}
       - ROBOT_PASS=${ROBOT_PASS:-}
       - R4M_PASS=${R4M_PASS:-}
+      # 全站共用通行碼（lifetech-train、squid116、r4m-advanced）；未設定時這些站回 503（不會變公開）
+      - SITE_PASS=${SITE_PASS:-}
       # 生活科技競賽選手培訓（/lifetech-train）通行碼，2026-12 起使用；未設定時該站回 503（不會變公開）
       - LIFETECH_TRAIN_PASS=${LIFETECH_TRAIN_PASS:-}
       # 魷來魷去 AI 教材站 116 備賽版（/squid116）通行碼，2026-12-22 起使用；未設定時該站回 503（不會變公開）

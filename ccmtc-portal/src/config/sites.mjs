@@ -25,12 +25,19 @@
  *   upstream   'guides'（共用靜態容器 ccmtc-guides）
  *              | { service, port, envVar, devPort }（舊的獨立容器，逐步遷入 guides）
  *              | { href }（外部或其他路由處理的網址，官網只放連結）
- *   auth       null 表示公開（目前 lifetech-train、squid116 需通行碼）；否則 { envVar, cookie, signMessage }，由官網 middleware 驗證
+ *   auth       null 表示公開（目前 lifetech-train、squid116、r4m-advanced 需通行碼，共用 SHARED_AUTH）；否則 { envVar, cookie, signMessage }，由官網 middleware 驗證
  *   access     'register' 表示由站台自己要求註冊登入（官網只負責標示）
  *              —— cookie 名稱與 signMessage 一經上線就不要改，否則使用者手上的 cookie 會全部失效。
  *   kicker     登入頁上方的小字（單位 · 賽事）
  *   listed     false 表示不列在競賽專區（網址照常可開，例如只供最新消息連結的榮譽榜）
  */
+/**
+ * 全站共用的一組通行碼。需要通行碼的站都用這份設定，登入一次，其他站也一起通過。
+ * 值只寫在 NAS 的 ccmtc-official/.env（SITE_PASS）；沒設定時這些站回 503，不會變公開。
+ * cookie、signMessage 上線後不要改。
+ */
+export const SHARED_AUTH = { envVar: 'SITE_PASS', cookie: 'ccmtc_site_pass', signMessage: 'ccmtc-site-v1' };
+
 export const SITES = [
   {
     key: 'drone',
@@ -109,7 +116,7 @@ export const SITES = [
     status: 'active',
     desc: '依官方公開影片重建 2026 世界機關王 R4M 進階組 12 支得名隊伍的機器人與 D 自動化平台：可轉動的 3D 模型、組裝步驟、零件品號與優劣分析。粉紅色零件為推測。',
     upstream: 'guides', // 2026-12-28 新增，內容在 ../r4m-advanced
-    auth: null,
+    auth: SHARED_AUTH,
     kicker: '車城自造教育科技中心 · 世界機關王 R4M 進階組',
   },
   {
@@ -140,8 +147,7 @@ export const SITES = [
     status: 'active',
     desc: '116 學年度總統盃 AI 素養爭霸賽「魷來魷去」備賽教材：教學重點與現場流程、分階段研究報告、HR17 改良版積木下載。',
     upstream: 'guides', // 2026-12-22 新增，內容在 ../squid116-portal
-    // 通行碼值只填在 NAS 的 ccmtc-official/.env（SQUID116_PASS），cookie／signMessage 上線後不要改
-    auth: { envVar: 'SQUID116_PASS', cookie: 'squid116_pass', signMessage: 'squid116-v1' },
+    auth: SHARED_AUTH,
     kicker: '車城科技中心 · 116 學年度總統盃 AI 素養爭霸賽',
   },
   {
@@ -171,8 +177,7 @@ export const SITES = [
     status: 'archived', // 2026-12-22 封存（比賽結束）：內容與網址保留，通行碼照舊
     desc: '生活科技組選手培訓教材：車體實作、警示電路（自保持與無穩態）、ESP32＋PS3 遙控，附互動電路模擬與能力檢核表。',
     upstream: 'guides', // 2026-12-03 新增，與 lifetech 同一專案產生
-    // 通行碼值只填在 NAS 的 ccmtc-official/.env（LIFETECH_TRAIN_PASS），cookie／signMessage 上線後不要改
-    auth: { envVar: 'LIFETECH_TRAIN_PASS', cookie: 'lifetech_train_pass', signMessage: 'lifetech-train-v1' },
+    auth: SHARED_AUTH,
     kicker: '車城自造教育科技中心 · 115 學年度屏東縣生活科技競賽',
   },
   {
